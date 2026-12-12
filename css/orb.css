@@ -3,23 +3,20 @@
 .orb i,.orb .warp,.orb .pop,.orb canvas{position:absolute;pointer-events:none}
 .orb i{border-radius:50%}
 .orb .warp,.orb .pop{inset:0;display:grid;place-items:center}
-.orb .core{display:none}
-.orb canvas{inset:4%;width:92%;height:92%}
+.orb .core,.orb .ring,.orb .blob{display:none}
 
-/* Cahaya di belakang */
-.orb .glow{width:88%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff38,#3d7bff00 64%);filter:blur(26px);translate:calc(var(--x,0)*50px) calc(var(--y,0)*50px);animation:breathe 6s ease-in-out infinite}
-.orb .warp{translate:calc(var(--x,0)*40px) calc(var(--y,0)*40px);rotate:var(--ang,0rad);scale:var(--sx,1) var(--sy,1)}
+/* Garis kontur tidak boleh ikut gepeng atau berputar mengikuti kursor */
+.orb .warp{translate:none!important;rotate:none!important;scale:none!important}
+.orb canvas{inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #3d7bff66)}
 
-/* Denyut cincin tipis dari globe */
-.orb::before,.orb::after{content:"";position:absolute;inset:19%;border-radius:50%;border:1px solid #7fa2ff;opacity:0;pointer-events:none;animation:halo 5s ease-out infinite}
-.orb::after{animation-delay:2.5s}
+/* Cahaya tipis di belakang */
+.orb .glow{width:80%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff26,#3d7bff00 66%);filter:blur(30px);translate:none!important;animation:breathe 7s ease-in-out infinite}
 
 /* Efek klik: riak air + goyang */
 .orb .pop.jelly{animation:jelly .9s ease-out}
 .orb .drop{width:0;height:0;border:1.5px solid #9db8ff;opacity:0;translate:-50% -50%;box-shadow:0 0 22px #3d7bff66,inset 0 0 16px #3d7bff44;animation:drop 1.6s cubic-bezier(.15,.6,.3,1) forwards}
 
 @keyframes breathe{50%{scale:1.1}}
-@keyframes halo{0%{scale:1;opacity:.4}100%{scale:1.55;opacity:0}}
-@keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.88,1.1)}48%{transform:scale(1.09,.93)}72%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
+@keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.9,1.08)}48%{transform:scale(1.06,.95)}72%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
 @keyframes drop{0%{width:0;height:0;opacity:.9}100%{width:300px;height:300px;opacity:0}}
-@media(prefers-reduced-motion:reduce){.orb,.orb *,.orb::before,.orb::after{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.orb,.orb *{animation:none!important}}
