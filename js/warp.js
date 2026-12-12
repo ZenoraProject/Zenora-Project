@@ -7,11 +7,11 @@ window.addEventListener('load', () => {
     const NS = 'http://www.w3.org/2000/svg';
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let hero = document.querySelector(HERO);
-    let host = hero;
-    let fixed = false;
-    if (!hero) { host = document.body; fixed = true; console.warn('warp: hero tidak ketemu, pakai lapisan penuh'); }
-    else if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    const hero = document.querySelector(HERO);
+    if (!hero) { console.warn('warp: hero tidak ketemu, ubah HERO di atas file'); return; }
+    const cs = getComputedStyle(hero);
+    if (cs.position === 'static') hero.style.position = 'relative';
+    hero.style.isolation = 'isolate';              // supaya z-index -1 tetap di atas background hero
 
     const old = document.querySelector(OLD);
     if (old) old.style.visibility = 'hidden';
@@ -19,42 +19,51 @@ window.addEventListener('load', () => {
     const svg = document.createElementNS(NS, 'svg');
     svg.setAttribute('aria-hidden', 'true');
     svg.style.cssText =
-      'position:' + (fixed ? 'fixed' : 'absolute') + ';inset:0;width:100%;height:100%;' +
-      'overflow:visible;pointer-events:none;z-index:0;' +
-      'filter:drop-shadow(0 0 48px rgba(61,123,255,.35))';
+      'position:absolute;inset:0;width:100%;height:100%;overflow:visible;' +
+      'pointer-events:none;z-index:-1;filter:drop-shadow(0 0 48px rgba(61,123,255,.35))';
     svg.innerHTML =
       '<defs><filter id="zgoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">' +
-      '<feGaussianBlur in="SourceGraphic" stdDeviation="13"/>' +
-      '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -13"/></filter></defs>' +
-      '<g filter="url(#zgoo)" fill="' + COLOR + '"></g>';
-    host.insertBefore(svg, host.firstChild);
-    const g = svg.querySelector('g');
+      '<feGaussianBlur in="SourceGraphic" stdDeviation="11"/>' +
+      '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12"/></filter></defs>' +
+      '<g id="zblob" filter="url(#zgoo)" fill="' + COLOR + '" stroke="' + COLOR + '" stroke-linecap="round"></g>' +
+      '<g id="zrings" fill="none" stroke="' + COLOR + '"></g>';
+    hero.insertBefore(svg, hero.firstChild);
+    const blob = svg.querySelector('#zblob');
+    const rings = svg.querySelector('#zrings');
 
-    // [radius, posisi sepanjang tarikan, kekakuan pegas]
-    const DEF = [[1, 0, 0], [.5, .34, .10], [.38, .66, .075], [.66, 1, .055]];
+    // [radius relatif, posisi sepanjang tarikan, kekakuan]
+    const DEF = [[1,0,0],[.55,.22,.16],[.46,.42,.13],[.40,.60,.11],[.34,.78,.09],[.52,1,.07]];
+    const N = DEF.length;
+    const links = [];                       // jembatan antar bola, tidak mungkin putus
     const B = DEF.map(d => {
       const c = document.createElementNS(NS, 'circle');
-      g.appendChild(c);
+      c.setAttribute('stroke', 'none');
+      blob.appendChild(c);
       return { c, rk: d[0], at: d[1], k: d[2], x: 0, y: 0, vx: 0, vy: 0, init: false };
     });
+    for (let i = 0; i < N - 1; i++) {
+      const l = document.createElementNS(NS, 'line');
+      blob.insertBefore(l, blob.firstChild);
+      links.push(l);
+    }
 
     const P = { x: 0, y: 0, on: false };
     let pulse = 0, t = 0, visible = true;
+    const waves = [];                       // riak klik
 
     function geom() {
-      const h = host.getBoundingClientRect();
-      let cx, cy, R;
+      const h = hero.getBoundingClientRect();
       const o = old && old.isConnected ? old.getBoundingClientRect() : null;
+      let cx, cy, R;
       if (o && o.width > 20) {
         cx = o.left - h.left + o.width / 2;
         cy = o.top - h.top + o.height / 2;
         R = o.width / 2;
       } else {
-        cx = h.width * .68;
-        cy = (fixed ? innerHeight : h.height) * .5;
-        R = Math.min(h.width, fixed ? innerHeight : h.height) * .2;
+        cx = h.width * .68; cy = h.height * .5;
+        R = Math.min(h.width, h.height) * .2;
       }
-      R = Math.max(60, Math.min(R, 220));
+      R = Math.max(60, Math.min(R, 200));
       return { h, cx, cy, R };
     }
 
@@ -65,57 +74,92 @@ window.addEventListener('load', () => {
       const { h, cx, cy, R } = geom();
       const breathe = 1 + Math.sin(t * 1.3) * .03;
 
-      let dx = 0, dy = 0, dist = 1, reach = 0;
+      let ux = 0, uy = 0, reach = 0;
       if (P.on && !reduce) {
-        dx = P.x - h.left - cx;
-        dy = P.y - h.top - cy;
-        dist = Math.hypot(dx, dy) || 1;
-        reach = Math.min(Math.max(dist - R * .6, 0), R * 3.4);
+        const dx = P.x - h.left - cx, dy = P.y - h.top - cy;
+        const dist = Math.hypot(dx, dy) || 1;
+        ux = dx / dist; uy = dy / dist;
+        // tarikan dibatasi, makin jauh makin berat (karet)
+        const raw = Math.max(dist - R * .5, 0);
+        reach = R * 2.6 * (1 - Math.exp(-raw / (R * 2.2)));
       }
-      const ux = dx / dist, uy = dy / dist;
       const nx = -uy, ny = ux;
-      pulse *= .92;
+      pulse *= .93;
 
       B.forEach((b, i) => {
-        const r = R * b.rk * breathe * (1 + pulse * .22 * (i === B.length - 1 ? 1 : .4));
+        const jelly = 1 + pulse * .14 * Math.sin(t * 16 + i * 1.3);
+        b.r = R * b.rk * breathe * jelly;
         let tx = cx, ty = cy;
         if (i === 0) {
-          tx += ux * Math.min(reach, R) * .12;
-          ty += uy * Math.min(reach, R) * .12;
+          tx += ux * reach * .10; ty += uy * reach * .10;
         } else {
-          const wob = Math.sin(t * 3 + i * 1.7) * R * .06 * (reach / (R * 3.4));
-          tx += ux * reach * b.at + nx * wob;
-          ty += uy * reach * b.at + ny * wob;
+          const w = Math.sin(t * 2.6 + i * 1.5) * R * .05 * (reach / (R * 2.6));
+          tx += ux * reach * b.at + nx * w;
+          ty += uy * reach * b.at + ny * w;
         }
         if (!b.init) { b.x = cx; b.y = cy; b.init = true; }
         if (i === 0) {
-          b.x += (tx - b.x) * .12;
-          b.y += (ty - b.y) * .12;
+          b.x += (tx - b.x) * .14; b.y += (ty - b.y) * .14;
         } else {
-          b.vx = (b.vx + (tx - b.x) * b.k) * .80;
-          b.vy = (b.vy + (ty - b.y) * b.k) * .80;
-          b.x += b.vx;
-          b.y += b.vy;
+          const p = B[i - 1];           // ikut bola sebelumnya biar mengalir
+          const gx = tx * .7 + p.x * .3, gy = ty * .7 + p.y * .3;
+          b.vx = (b.vx + (gx - b.x) * b.k) * .78;
+          b.vy = (b.vy + (gy - b.y) * b.k) * .78;
+          b.x += b.vx; b.y += b.vy;
         }
         b.c.setAttribute('cx', b.x.toFixed(1));
         b.c.setAttribute('cy', b.y.toFixed(1));
-        b.c.setAttribute('r', r.toFixed(1));
+        b.c.setAttribute('r', b.r.toFixed(1));
       });
+
+      links.forEach((l, i) => {
+        const a = B[i], c = B[i + 1];
+        l.setAttribute('x1', a.x.toFixed(1)); l.setAttribute('y1', a.y.toFixed(1));
+        l.setAttribute('x2', c.x.toFixed(1)); l.setAttribute('y2', c.y.toFixed(1));
+        l.setAttribute('stroke-width', (Math.min(a.r, c.r) * 1.5).toFixed(1));
+      });
+
+      // riak air (3 lingkaran)
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i];
+        const age = (performance.now() - w.t0 - w.delay) / 1000;
+        if (age < 0) continue;
+        if (age > 1.1) { w.el.remove(); waves.splice(i, 1); continue; }
+        const k = age / 1.1, e = 1 - Math.pow(1 - k, 3);
+        w.el.setAttribute('cx', w.x.toFixed(1));
+        w.el.setAttribute('cy', w.y.toFixed(1));
+        w.el.setAttribute('r', (R * (.9 + e * 1.9)).toFixed(1));
+        w.el.setAttribute('stroke-width', (3 * (1 - k)).toFixed(2));
+        w.el.setAttribute('stroke-opacity', ((1 - k) * .55).toFixed(3));
+      }
+    }
+
+    function ripple(x, y) {
+      for (let i = 0; i < 3; i++) {
+        const el = document.createElementNS(NS, 'circle');
+        el.setAttribute('stroke-opacity', '0');
+        rings.appendChild(el);
+        waves.push({ el, x, y, t0: performance.now(), delay: i * 140 });
+      }
     }
 
     const move = e => { P.x = e.clientX; P.y = e.clientY; P.on = true; };
     addEventListener('pointermove', move, { passive: true });
     addEventListener('pointerdown', e => {
       move(e);
-      const h = host.getBoundingClientRect();
-      if (e.clientY >= h.top && e.clientY <= h.bottom) pulse = 1;
+      if (reduce) return;
+      const { h, cx, cy, R } = geom();
+      const px = e.clientX - h.left, py = e.clientY - h.top;
+      if (px < 0 || py < 0 || px > h.width || py > h.height) return;
+      const near = B.some(b => Math.hypot(px - b.x, py - b.y) < b.r * 1.3);
+      if (near) { pulse = 1; ripple(px, py); }
     }, { passive: true });
     addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') P.on = false; });
     addEventListener('pointercancel', () => { P.on = false; });
     document.addEventListener('mouseleave', () => { P.on = false; });
 
-    if (!fixed) new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(host);
-    console.log('warp v4 aktif');
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+    console.log('warp v5 aktif');
     frame();
   } catch (err) {
     console.warn('warp error:', err);
