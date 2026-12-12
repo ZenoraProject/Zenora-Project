@@ -6,41 +6,126 @@
 <meta name="robots" content="noindex">
 <title>ZenoraProject Admin</title>
 <style>
+:root{--bg:#08090c;--panel:#101217;--line:#22262f;--text:#f2f3f5;--muted:#8b919d;--blue:#3d7bff;--red:#ff6b6b}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{background:#07080a;color:#f1f2f4;font:15px/1.6 system-ui,sans-serif;padding:24px 16px}
-main{max-width:640px;margin:0 auto}
-input,textarea,button{font:inherit;color:inherit;border:1px solid #2a2e37;border-radius:8px;background:#0e1014;padding:10px 14px}
-input,textarea{width:100%;margin-top:4px}
-button{cursor:pointer}
-.main{background:#3d7bff;border-color:#3d7bff}
-label{display:block;margin-top:12px;color:#868b96}
-.card{border:1px solid #1f232b;border-radius:14px;padding:18px;margin-top:16px}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-img{display:block;max-width:180px;border-radius:8px;margin-top:8px}
-#status{position:sticky;top:0;min-height:40px;padding:8px 0;background:#07080a;color:#8fb0ff}
+body{background:var(--bg);color:var(--text);font:14px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
+button,input,textarea,select{font:inherit;color:inherit}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+label{display:block;margin-top:16px;color:var(--muted);font-size:12px}
+label>input,label>textarea{margin-top:6px;color:var(--text);font-size:14px}
+.btn{display:inline-block;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-decoration:none;color:var(--text);transition:.2s}
+.btn:hover{border-color:var(--blue)}
+.btn:disabled{opacity:.5;cursor:wait}
+.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.danger{color:var(--red)}
+.muted{color:var(--muted)}
+.logo{font-weight:800;letter-spacing:.14em}.logo i{color:var(--blue);font-style:normal}
+#login{max-width:360px;margin:14vh auto;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
+#login h1{font-size:22px;margin-top:18px}
+#login .btn{width:100%;margin-top:22px}
+#loginMsg{margin-top:12px;color:var(--red);min-height:22px}
+.wrap{width:min(1060px,100% - 32px);margin-inline:auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px}
+.actions{display:flex;gap:8px}
+.tabs{display:flex;gap:24px;margin-top:20px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--text);border-color:var(--blue)}
+.toolbar{display:grid;grid-template-columns:1fr 200px auto;gap:10px;margin-block:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:60px}
+.item{text-align:left;padding:10px 10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;transition:.2s}
+.item:hover{border-color:var(--blue);transform:translateY(-3px)}
+.thumb{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;margin-bottom:10px;border-radius:10px;background:var(--bg);color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.item b{display:block;font-size:15px}
+.item .price{display:block;margin-top:6px;color:#8fb0ff}
+.card{max-width:520px;margin:20px 0 60px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+dialog{margin:0 0 0 auto;width:min(460px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--text);padding:22px;overflow:auto}
+dialog::backdrop{background:#000b}
+dialog[open]{animation:slide .3s ease}
+.head{display:flex;justify-content:space-between;align-items:center}
+.drop{display:grid;place-items:center;position:relative;aspect-ratio:4/3;margin-top:16px;overflow:hidden;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--muted)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+#formMsg{margin-top:10px;color:var(--red)}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:9;padding:11px 20px;border-radius:99px;background:var(--text);color:var(--bg);font-weight:600;max-width:calc(100% - 32px)}
+@keyframes slide{from{transform:translateX(100%)}}
+@media(max-width:640px){
+  .toolbar{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+}
 </style>
 </head>
 <body>
-<main>
-<h1>Store admin</h1>
-<p id="status">Loading...</p>
 
-<div id="login" class="card">
+<div id="login">
+  <span class="logo">ZENORA<i>/</i></span>
+  <h1>Welcome back</h1>
+  <p class="muted">Sign in to manage your store.</p>
   <label>Email<input id="email" type="email" autocomplete="username"></label>
   <label>Password<input id="password" type="password" autocomplete="current-password"></label>
-  <div class="row"><button type="button" class="main" id="signin">Sign in</button></div>
+  <button type="button" class="btn primary" id="signin">Sign in</button>
+  <p id="loginMsg"></p>
 </div>
 
-<div id="panel" hidden>
-  <div class="row">
-    <button type="button" class="main" id="add">+ Add product</button>
-    <button type="button" id="signout">Sign out</button>
-  </div>
-  <div id="settings"></div>
-  <div id="products"></div>
+<div id="app" hidden>
+  <header><div class="wrap">
+    <span class="logo">ZENORA<i>/</i> ADMIN</span>
+    <div class="actions">
+      <a class="btn" href="/" target="_blank">View store</a>
+      <button type="button" class="btn" id="signout">Sign out</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <div class="tabs">
+      <button type="button" class="on" data-tab="products">Products (<span id="total">0</span>)</button>
+      <button type="button" data-tab="settings">Store settings</button>
+    </div>
+
+    <section id="products">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search products">
+        <select id="filter"></select>
+        <button type="button" class="btn primary" id="add">+ Add product</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section id="settings" hidden>
+      <form class="card" id="settingsForm">
+        <label>WhatsApp number (starts with 62)<input name="whatsapp" inputmode="numeric"></label>
+        <label>Email<input name="email" type="email"></label>
+        <label>Instagram link<input name="instagram" placeholder="https://"></label>
+        <label>TikTok link<input name="tiktok" placeholder="https://"></label>
+        <label>Hero image</label>
+        <div class="drop"><span>Click to upload</span><img alt="" hidden><input type="file" accept="image/*"></div>
+        <div class="foot"><button class="btn primary">Save settings</button></div>
+      </form>
+    </section>
+  </main>
 </div>
-</main>
+
+<dialog id="editor">
+  <form id="productForm">
+    <div class="head"><h2 id="formTitle"></h2><button type="button" class="btn" id="close">Close</button></div>
+    <div class="drop"><span>Click to upload image</span><img alt="" hidden><input type="file" accept="image/*"></div>
+    <label>Name<input name="name" required></label>
+    <label>Software<input name="category" list="software" required></label>
+    <datalist id="software"></datalist>
+    <label>Price (Rp)<input name="price" type="number" min="0" step="1" required></label>
+    <label>Description<textarea name="description" rows="5"></textarea></label>
+    <p id="formMsg"></p>
+    <div class="foot">
+      <button type="button" class="btn danger" id="remove">Delete</button>
+      <button class="btn primary">Save product</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -48,67 +133,85 @@ const SUPABASE_URL = "https://wqlzrctsyxuwaeccualy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_VwqB1vmbSatek1_cQiUbHA_pmy9DKmw";
 
 const $ = s => document.querySelector(s);
-const say = t => $("#status").textContent = t;
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-let db;
+const rp = n => "Rp " + Number(n || 0).toLocaleString("en-US");
+let db, products = [], current = null, dirty = false, heroImage = "", timer;
 
-const field = (label, name, value, type = "text") => `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}"></label>`;
-const picture = (label, src) => `<label>${label}<input name="file" type="file" accept="image/*"></label>${src ? `<img src="${esc(src)}" alt="">` : ""}`;
-
-function productCard(p) {
-  return `<div class="card" data-type="product" data-id="${esc(p.id)}" data-image="${esc(p.image)}">
-    ${picture("Image", p.image)}
-    ${field("Name", "name", p.name)}
-    ${field("Software", "category", p.category)}
-    ${field("Price (Rp)", "price", p.price, "number")}
-    <label>Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
-    <div class="row"><button type="button" class="main" data-act="save">Save</button><button type="button" data-act="delete">Delete</button></div>
-  </div>`;
+function toast(text) {
+  $("#toast").textContent = text;
+  $("#toast").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => $("#toast").hidden = true, 3000);
 }
-
+function preview(form, src) {
+  const img = form.querySelector(".drop img");
+  img.hidden = !src;
+  if (src) img.src = src; else img.removeAttribute("src");
+}
 function show(inside) {
-  $("#panel").hidden = !inside;
+  $("#app").hidden = !inside;
   $("#login").hidden = inside;
 }
 
 async function load() {
   const { data: { session } } = await db.auth.getSession();
-  if (!session) { show(false); return say("Please sign in."); }
-
+  if (!session) return show(false);
   const admin = await db.from("zp_admins").select("user_id").maybeSingle();
   if (admin.error || !admin.data) {
     await db.auth.signOut();
     show(false);
-    return say(admin.error ? "Database error: " + admin.error.message : "This account is not an admin.");
+    $("#loginMsg").textContent = admin.error ? admin.error.message : "This account is not an admin.";
+    return;
   }
-
-  const [set, list] = await Promise.all([
-    db.from("zp_settings").select("data").eq("id", 1).single(),
-    db.from("zp_products").select("*").order("created_at", { ascending: false })
-  ]);
-  if (set.error || list.error) return say("Database error: " + (set.error || list.error).message);
-
-  const s = set.data.data;
-  $("#settings").innerHTML = `<div class="card" data-type="settings" data-image="${esc(s.heroImage)}"><b>Store settings</b>
-    ${field("WhatsApp (62...)", "whatsapp", s.whatsapp)}
-    ${field("Email", "email", s.email)}
-    ${field("Instagram link", "instagram", s.instagram)}
-    ${field("TikTok link", "tiktok", s.tiktok)}
-    ${picture("Hero image", s.heroImage)}
-    <div class="row"><button type="button" class="main" data-act="save">Save settings</button></div></div>`;
-  $("#products").innerHTML = list.data.map(productCard).join("");
   show(true);
-  say("Signed in.");
+  await Promise.all([loadProducts(), loadSettings()]);
+}
+async function loadProducts() {
+  const { data, error } = await db.from("zp_products").select("*").order("created_at", { ascending: false });
+  if (error) return toast(error.message);
+  products = data;
+  const cats = [...new Set(products.map(p => p.category))];
+  const chosen = $("#filter").value;
+  $("#filter").innerHTML = `<option value="">All software</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  $("#filter").value = cats.includes(chosen) ? chosen : "";
+  $("#software").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
+  $("#total").textContent = products.length;
+  render();
+}
+async function loadSettings() {
+  const { data, error } = await db.from("zp_settings").select("data").eq("id", 1).single();
+  if (error) return toast(error.message);
+  const form = $("#settingsForm");
+  ["whatsapp", "email", "instagram", "tiktok"].forEach(k => form.elements[k].value = data.data[k] || "");
+  heroImage = data.data.heroImage || "";
+  preview(form, heroImage);
+}
+function render() {
+  const q = $("#search").value.toLowerCase(), cat = $("#filter").value;
+  $("#grid").innerHTML = products
+    .filter(p => (!cat || p.category === cat) && p.name.toLowerCase().includes(q))
+    .map(p => `<button type="button" class="item" data-id="${esc(p.id)}">
+      <span class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="">` : "No image"}</span>
+      <b>${esc(p.name)}</b><span class="muted">${esc(p.category)}</span><span class="price">${rp(p.price)}</span></button>`)
+    .join("") || `<p class="muted">No products found.</p>`;
 }
 
-async function signIn() {
-  say("Signing in...");
-  const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
-  if (error) return say("Login failed: " + error.message);
-  $("#password").value = "";
-  await load();
+function openEditor(p) {
+  current = p;
+  dirty = false;
+  const form = $("#productForm");
+  form.reset();
+  ["name", "category", "price", "description"].forEach(k => form.elements[k].value = p?.[k] ?? "");
+  preview(form, p?.image);
+  $("#formTitle").textContent = p ? "Edit product" : "New product";
+  $("#remove").hidden = !p;
+  $("#formMsg").textContent = "";
+  $("#editor").showModal();
 }
-
+function closeEditor() {
+  if (dirty && !confirm("Discard unsaved changes?")) return;
+  $("#editor").close();
+}
 async function upload(file) {
   const bmp = await createImageBitmap(file);
   const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
@@ -122,51 +225,105 @@ async function upload(file) {
   if (error) throw error;
   return db.storage.from("zp-images").getPublicUrl(path).data.publicUrl;
 }
+async function busy(button, task, report) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "Please wait...";
+  try { await task(); }
+  catch (err) { report("Failed: " + err.message); }
+  button.disabled = false;
+  button.textContent = label;
+}
+const formError = text => $("#formMsg").textContent = text;
 
-async function save(card) {
-  const values = {};
-  card.querySelectorAll("[name]:not([type=file])").forEach(el => values[el.name] = el.value);
-  const file = card.querySelector("[type=file]").files[0];
-  const image = file ? await upload(file) : card.dataset.image;
-  const result = card.dataset.type === "settings"
-    ? await db.from("zp_settings").update({ data: { ...values, heroImage: image } }).eq("id", 1).select().single()
-    : await db.from("zp_products").update({ ...values, price: Number(values.price), image }).eq("id", card.dataset.id).select().single();
-  if (result.error) throw result.error;
-  await load();
-  say("Saved.");
+$("#productForm").onsubmit = e => {
+  e.preventDefault();
+  const form = e.target;
+  busy(e.submitter || form.querySelector(".primary"), async () => {
+    const file = form.querySelector("[type=file]").files[0];
+    const values = {
+      name: form.elements.name.value.trim(),
+      category: form.elements.category.value.trim(),
+      price: Number(form.elements.price.value),
+      description: form.elements.description.value,
+      image: file ? await upload(file) : current?.image || ""
+    };
+    const query = current
+      ? db.from("zp_products").update(values).eq("id", current.id)
+      : db.from("zp_products").insert(values);
+    const { error } = await query.select().single();
+    if (error) throw error;
+    $("#editor").close();
+    await loadProducts();
+    toast("Product saved");
+  }, formError);
+};
+$("#remove").onclick = e => {
+  if (!confirm(`Delete "${current.name}"? This cannot be undone.`)) return;
+  busy(e.target, async () => {
+    const { error } = await db.from("zp_products").delete().eq("id", current.id).select().single();
+    if (error) throw error;
+    $("#editor").close();
+    await loadProducts();
+    toast("Product deleted");
+  }, formError);
+};
+$("#settingsForm").onsubmit = e => {
+  e.preventDefault();
+  const form = e.target;
+  busy(e.submitter || form.querySelector(".primary"), async () => {
+    const input = form.querySelector("[type=file]");
+    const values = Object.fromEntries(new FormData(form));
+    values.heroImage = input.files[0] ? await upload(input.files[0]) : heroImage;
+    const { error } = await db.from("zp_settings").update({ data: values }).eq("id", 1).select().single();
+    if (error) throw error;
+    heroImage = values.heroImage;
+    input.value = "";
+    toast("Settings saved");
+  }, toast);
+};
+
+document.addEventListener("click", e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab) {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b === tab));
+    $("#products").hidden = tab.dataset.tab !== "products";
+    $("#settings").hidden = tab.dataset.tab !== "settings";
+  }
+  const item = e.target.closest("[data-id]");
+  if (item) openEditor(products.find(p => p.id === item.dataset.id));
+});
+document.addEventListener("change", e => {
+  if (e.target.type !== "file" || !e.target.files[0]) return;
+  preview(e.target.closest("form"), URL.createObjectURL(e.target.files[0]));
+});
+$("#productForm").oninput = () => dirty = true;
+$("#editor").oncancel = e => { e.preventDefault(); closeEditor(); };
+$("#close").onclick = closeEditor;
+$("#add").onclick = () => openEditor(null);
+$("#search").oninput = render;
+$("#filter").onchange = render;
+
+async function signIn() {
+  const button = $("#signin");
+  $("#loginMsg").textContent = "";
+  await busy(button, async () => {
+    const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+    if (error) throw error;
+    $("#password").value = "";
+    await load();
+  }, text => $("#loginMsg").textContent = text);
 }
 
-document.addEventListener("click", async e => {
-  const button = e.target.closest("[data-act]");
-  if (!button) return;
-  const card = button.closest(".card");
-  try {
-    if (button.dataset.act === "save") {
-      say("Saving...");
-      await save(card);
-    } else if (confirm("Delete this product?")) {
-      const { error } = await db.from("zp_products").delete().eq("id", card.dataset.id);
-      if (error) throw error;
-      card.remove();
-      say("Deleted.");
-    }
-  } catch (err) { say("Failed: " + err.message); }
-});
-
 if (!window.supabase) {
-  say("Supabase library did not load. Check your internet or ad blocker.");
+  $("#loginMsg").textContent = "Supabase library did not load. Check your connection.";
+  $("#signin").disabled = true;
 } else {
   db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   $("#signin").onclick = signIn;
   $("#password").onkeydown = e => { if (e.key === "Enter") signIn(); };
-  $("#add").onclick = async () => {
-    const { data, error } = await db.from("zp_products").insert({ name: "New product", category: "Cinema 4D" }).select().single();
-    if (error) return say("Failed: " + error.message);
-    $("#products").insertAdjacentHTML("afterbegin", productCard(data));
-    say("Product added. Edit it, then click Save.");
-  };
   $("#signout").onclick = async () => { await db.auth.signOut(); location.reload(); };
-  load().catch(err => say("Error: " + err.message));
+  load().catch(err => $("#loginMsg").textContent = err.message);
 }
 </script>
 </body>
