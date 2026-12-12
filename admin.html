@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ZenoraProject Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:760px;padding:16px;background:#060607;color:#f2f2f3;font:15px/1.5 system-ui,sans-serif}
+input,textarea,button{font:inherit;color:inherit;background:#0d0e11;border:1px solid #2a2d35;border-radius:10px;padding:10px}
+input,textarea{width:100%}
+input[type=checkbox]{width:auto}
+button{cursor:pointer}
+label{display:block;margin-top:10px;color:#8a8d96;font-size:13px}
+.box{border:1px solid #1d1f25;border-radius:16px;padding:16px;margin-top:16px}
+img{display:block;max-width:180px;border-radius:10px;margin:6px 0}
+.bar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;background:#060607;padding:10px 0}
+.main{background:#3d7bff;border-color:#3d7bff}
+</style>
+</head>
+<body>
+<h1>Store admin</h1>
+<div class="bar">
+  <button id="add">+ Add product</button>
+  <button id="preview">Preview</button>
+  <button id="download" class="main">Download data.js</button>
+  <button id="reset">Reset draft</button>
+</div>
+<p id="status"></p>
+<div id="settings" class="box"></div>
+<div id="list"></div>
+
+<script src="data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let data = structuredClone(window.STORE);
+try { data = JSON.parse(localStorage.getItem("zp-draft")) || data; } catch (e) {}
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function save() {
+  try { localStorage.setItem("zp-draft", JSON.stringify(data)); $("#status").textContent = "Draft saved."; }
+  catch (e) { $("#status").textContent = "Draft storage is full. Download data.js now."; }
+}
+const field = (label, value, attr, type = "text") => `<label>${label}<input type="${type}" value="${esc(value)}" ${attr}></label>`;
+const image = (src, i) => `<label>Image<input type="file" accept="image/*" data-img="${i}"></label>${src ? `<img src="${esc(src)}" alt=""><button data-clear="${i}">Remove image</button>` : ""}`;
+
+function render() {
+  const s = data.settings;
+  $("#settings").innerHTML = "<b>Store settings</b>" +
+    field("WhatsApp number (62...)", s.whatsapp, 'data-s="whatsapp"') +
+    field("Email", s.email, 'data-s="email"') +
+    field("Instagram link (https://)", s.instagram, 'data-s="instagram"') +
+    field("TikTok link (https://)", s.tiktok, 'data-s="tiktok"') +
+    "<p>Hero picture</p>" + image(s.heroImage, "hero");
+  $("#list").innerHTML = data.products.map((p, i) => `<div class="box">
+    ${field("Name", p.name, `data-i="${i}" data-k="name"`)}
+    ${field("Software / category", p.category, `data-i="${i}" data-k="category"`)}
+    ${field("Price (Rp)", p.price, `data-i="${i}" data-k="price"`, "number")}
+    <label>Description<textarea rows="3" data-i="${i}" data-k="description">${esc(p.description)}</textarea></label>
+    ${image(p.image, i)}
+    <label><input type="checkbox" data-i="${i}" data-k="featured" ${p.featured ? "checked" : ""}> Featured product</label>
+    <p><button data-del="${i}">Delete product</button></p></div>`).join("");
+}
+
+async function shrink(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = bmp.width * scale; c.height = bmp.height * scale;
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/webp", 0.82);
+}
+function setImage(i, src) {
+  if (i === "hero") data.settings.heroImage = src;
+  else data.products[i].image = src;
+  render(); save();
+}
+
+document.addEventListener("input", e => {
+  const t = e.target, d = t.dataset;
+  if (d.s) data.settings[d.s] = t.value.trim();
+  else if (d.k && d.k !== "featured") data.products[d.i][d.k] = d.k === "price" ? Number(t.value) : t.value;
+  else return;
+  save();
+});
+document.addEventListener("change", async e => {
+  const t = e.target, d = t.dataset;
+  if (d.img && t.files[0]) {
+    try { setImage(d.img, await shrink(t.files[0])); }
+    catch (err) { alert("This image could not be read. Try JPG or PNG."); }
+  }
+  if (d.k === "featured") {
+    data.products.forEach((p, i) => p.featured = t.checked && i === Number(d.i));
+    render(); save();
+  }
+});
+document.addEventListener("click", e => {
+  const d = e.target.dataset;
+  if (d.clear) setImage(d.clear, "");
+  if (d.del && confirm("Delete this product?")) { data.products.splice(d.del, 1); render(); save(); }
+});
+$("#add").onclick = () => {
+  data.products.unshift({ id: "p" + Date.now(), name: "New product", category: "Cinema 4D", price: 0, description: "", image: "", featured: false });
+  render(); save(); scrollTo(0, 0);
+};
+$("#preview").onclick = () => open("index.html?preview");
+$("#download").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["window.STORE = " + JSON.stringify(data, null, 2) + ";\n"], { type: "text/javascript" }));
+  a.download = "data.js";
+  a.click();
+};
+$("#reset").onclick = () => {
+  if (confirm("Discard your draft?")) { localStorage.removeItem("zp-draft"); location.reload(); }
+};
+render();
+</script>
+</body>
+</html>
