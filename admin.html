@@ -1,330 +1,274 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ZenoraProject Admin</title>
 <style>
-:root{--bg:#08090c;--panel:#101217;--line:#22262f;--text:#f2f3f5;--muted:#8b919d;--blue:#3d7bff;--red:#ff6b6b}
+:root{--bg:#050506;--card:#0e0f12;--line:#1f2127;--text:#f4f4f5;--mute:#84878f;--blue:#3d7bff}
 *{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
-body{background:var(--bg);color:var(--text);font:14px/1.6 Inter,"Segoe UI",system-ui,sans-serif}
-button,input,textarea,select{font:inherit;color:inherit}
-input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--blue)}
-label{display:block;margin-top:16px;color:var(--muted);font-size:12px}
-label>input,label>textarea{margin-top:6px;color:var(--text);font-size:14px}
-.btn{display:inline-block;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer;text-decoration:none;color:var(--text);transition:.2s}
-.btn:hover{border-color:var(--blue)}
-.btn:disabled{opacity:.5;cursor:wait}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 16px;transition:.2s}
+button:hover{border-color:var(--blue)}
 .primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
-.danger{color:var(--red)}
-.muted{color:var(--muted)}
-.logo{font-weight:800;letter-spacing:.14em}.logo i{color:var(--blue);font-style:normal}
-#login{max-width:360px;margin:14vh auto;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
-#login h1{font-size:22px;margin-top:18px}
-#login .btn{width:100%;margin-top:22px}
-#loginMsg{margin-top:12px;color:var(--red);min-height:22px}
-.wrap{width:min(1060px,100% - 32px);margin-inline:auto}
-header{border-bottom:1px solid var(--line)}
-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px}
-.actions{display:flex;gap:8px}
-.tabs{display:flex;gap:24px;margin-top:20px;border-bottom:1px solid var(--line)}
-.tabs button{padding:10px 2px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);cursor:pointer}
-.tabs button.on{color:var(--text);border-color:var(--blue)}
-.toolbar{display:grid;grid-template-columns:1fr 200px auto;gap:10px;margin-block:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:60px}
-.item{text-align:left;padding:10px 10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel);cursor:pointer;transition:.2s}
-.item:hover{border-color:var(--blue);transform:translateY(-3px)}
-.thumb{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;margin-bottom:10px;border-radius:10px;background:var(--bg);color:var(--muted)}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.item b{display:block;font-size:15px}
-.item .price{display:block;margin-top:6px;color:#8fb0ff}
-.card{max-width:520px;margin:20px 0 60px;padding:22px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-dialog{margin:0 0 0 auto;width:min(460px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--text);padding:22px;overflow:auto}
-dialog::backdrop{background:#000b}
-dialog[open]{animation:slide .3s ease}
-.head{display:flex;justify-content:space-between;align-items:center}
-.drop{display:grid;place-items:center;position:relative;aspect-ratio:4/3;margin-top:16px;overflow:hidden;border:1px dashed var(--line);border-radius:12px;background:var(--bg);color:var(--muted)}
-.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2}
-.foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-#formMsg{margin-top:10px;color:var(--red)}
-#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;z-index:9;padding:11px 20px;border-radius:99px;background:var(--text);color:var(--bg);font-weight:600;max-width:calc(100% - 32px)}
-@keyframes slide{from{transform:translateX(100%)}}
-@media(max-width:640px){
-  .toolbar{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr 1fr;gap:10px}
-}
+.danger{color:#ff6b6b}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus{border-color:var(--blue)}
+label{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:14px 0 6px}
+[hidden]{display:none!important}
+.logo{font-weight:900;letter-spacing:-.04em;font-size:20px}.logo b{color:var(--blue)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(360px,100%)}#login .logo{font-size:40px}
+#login button{width:100%;margin-top:20px;padding:12px}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#050506e8;backdrop-filter:blur(10px);z-index:2}
+nav{display:flex;gap:6px}nav .on{background:var(--text);color:var(--bg);border-color:var(--text)}
+main{max-width:1100px;margin:auto;padding:28px 20px 80px}
+h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.04em;line-height:1}
+.sub{color:var(--mute);margin:8px 0 22px}
+.tools{display:flex;gap:10px;flex-wrap:wrap}.tools input{flex:1;min-width:200px;border-radius:99px;padding-left:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 0}
+.chips button{white-space:nowrap}.chips .on{border-color:var(--blue);background:#3d7bff22}
+.chips small{color:var(--mute);margin-left:6px}
+section{margin-top:28px;animation:up .4s ease both}
+.head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.head h2{font-size:20px;letter-spacing:-.02em}.head span{color:var(--mute);flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;text-align:left;transition:.2s}
+.card:hover{border-color:var(--blue);transform:translateY(-3px)}
+.card h3{font-size:16px}.card p{color:var(--mute);font-size:13px;height:40px;overflow:hidden;margin:4px 0 12px}
+.card footer{display:flex;justify-content:space-between;font-weight:600}
+.badge{font-size:11px;color:var(--mute);font-weight:400}
+.note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;overflow-wrap:anywhere}
+#shade{position:fixed;inset:0;background:#000a;z-index:3}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);padding:24px;overflow:auto;z-index:4;animation:in .3s ease}
+.row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.row .primary{margin-left:auto}
+.check{display:flex;gap:8px;align-items:center;margin-top:16px}.check input{width:auto}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:5;max-width:90%}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes in{from{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <div id="login">
-  <span class="logo">ZENORA<i>/</i></span>
-  <h1>Welcome back</h1>
-  <p class="muted">Sign in to manage your store.</p>
-  <label>Email<input id="email" type="email" autocomplete="username"></label>
-  <label>Password<input id="password" type="password" autocomplete="current-password"></label>
-  <button type="button" class="btn primary" id="signin">Sign in</button>
-  <p id="loginMsg"></p>
+  <form id="loginForm">
+    <div class="logo">ZENORA<b>.</b></div>
+    <p class="sub">Panel admin</p>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="username">
+    <label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password">
+    <button class="primary" id="loginBtn">Masuk</button>
+  </form>
 </div>
 
 <div id="app" hidden>
-  <header><div class="wrap">
-    <span class="logo">ZENORA<i>/</i> ADMIN</span>
-    <div class="actions">
-      <a class="btn" href="/" target="_blank">View store</a>
-      <button type="button" class="btn" id="signout">Sign out</button>
-    </div>
-  </div></header>
-  <main class="wrap">
-    <div class="tabs">
-      <button type="button" class="on" data-tab="products">Products (<span id="total">0</span>)</button>
-      <button type="button" data-tab="settings">Store settings</button>
-    </div>
-
-    <section id="products">
-      <div class="toolbar">
-        <input id="search" type="search" placeholder="Search products">
-        <select id="filter"></select>
-        <button type="button" class="btn primary" id="add">+ Add product</button>
+  <header>
+    <div class="logo">ZENORA<b>.</b></div>
+    <nav>
+      <button id="tabP" class="on">Produk</button>
+      <button id="tabS">Settings</button>
+      <button id="logout">Keluar</button>
+    </nav>
+  </header>
+  <main>
+    <div id="viewP">
+      <h1>Katalog</h1>
+      <p class="sub" id="stats"></p>
+      <div id="warn" class="note" hidden></div>
+      <div class="tools">
+        <input id="search" type="search" placeholder="Cari produk..." aria-label="Cari produk">
+        <button class="primary" id="add">+ Produk baru</button>
       </div>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <section id="settings" hidden>
-      <form class="card" id="settingsForm">
-        <label>WhatsApp number (starts with 62)<input name="whatsapp" inputmode="numeric"></label>
-        <label>Email<input name="email" type="email"></label>
-        <label>Instagram link<input name="instagram" placeholder="https://"></label>
-        <label>TikTok link<input name="tiktok" placeholder="https://"></label>
-        <label>Hero image</label>
-        <div class="drop"><span>Click to upload</span><img alt="" hidden><input type="file" accept="image/*"></div>
-        <div class="foot"><button class="btn primary">Save settings</button></div>
-      </form>
-    </section>
+      <div class="chips" id="chips"></div>
+      <div id="list"></div>
+    </div>
+    <div id="viewS" hidden>
+      <h1>Settings</h1>
+      <p class="sub">Info koneksi</p>
+      <div class="note" id="info"></div>
+    </div>
   </main>
 </div>
 
-<dialog id="editor">
-  <form id="productForm">
-    <div class="head"><h2 id="formTitle"></h2><button type="button" class="btn" id="close">Close</button></div>
-    <div class="drop"><span>Click to upload image</span><img alt="" hidden><input type="file" accept="image/*"></div>
-    <label>Name<input name="name" required></label>
-    <label>Software<input name="category" list="software" required></label>
-    <datalist id="software"></datalist>
-    <label>Price (Rp)<input name="price" type="number" min="0" step="1" required></label>
-    <label>Description<textarea name="description" rows="5"></textarea></label>
-    <p id="formMsg"></p>
-    <div class="foot">
-      <button type="button" class="btn danger" id="remove">Delete</button>
-      <button class="btn primary">Save product</button>
-    </div>
-  </form>
-</dialog>
-
-<div id="toast" hidden></div>
+<div id="shade" hidden></div>
+<form id="panel" hidden></form>
+<div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://wqlzrctsyxuwaeccualy.supabase.co";
-const SUPABASE_KEY = "sb_publishable_VwqB1vmbSatek1_cQiUbHA_pmy9DKmw";
+// ===== ISI BAGIAN INI (salin dari admin.html lama) =====
+const CONFIG = {
+  url: '',          // https://xxxx.supabase.co
+  key: '',          // anon / publishable key. JANGAN service_role
+  table: 'products'
+};
+// Kosongkan url & key = mode demo (data tidak disimpan)
 
-const $ = s => document.querySelector(s);
-const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const rp = n => "Rp " + Number(n || 0).toLocaleString("en-US");
-let db, products = [], current = null, dirty = false, heroImage = "", timer;
+const $ = id => document.getElementById(id);
+const demo = !CONFIG.url || !CONFIG.key;
+const db = !demo && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
-function toast(text) {
-  $("#toast").textContent = text;
-  $("#toast").hidden = false;
-  clearTimeout(timer);
-  timer = setTimeout(() => $("#toast").hidden = true, 3000);
-}
-function preview(form, src) {
-  const img = form.querySelector(".drop img");
-  img.hidden = !src;
-  if (src) img.src = src; else img.removeAttribute("src");
-}
-function show(inside) {
-  $("#app").hidden = !inside;
-  $("#login").hidden = inside;
+// Nama kolom yang dikenali; yang pertama ditemukan dipakai
+const ALIAS = {
+  name:['name','nama','title'], category:['category','kategori','software'],
+  price:['price','harga'], desc:['description','desc','deskripsi'],
+  features:['features','fitur'], version:['version','versi'],
+  compat:['compatibility','compat','kompatibilitas'], active:['active','is_active','published','aktif']
+};
+const LABEL = {name:'Nama',category:'Kategori',price:'Harga (Rp)',desc:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compat:'Kompatibilitas',active:'Tampilkan di toko'};
+
+let items = [], col = {}, filter = 'Semua', editing = null;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const get = (p,f) => p[col[f]];
+const cat = p => String(get(p,'category') || '').trim() || 'Tanpa kategori';
+const rupiah = n => isNaN(n) || n === null || n === '' ? (n || '-') : 'Rp ' + Number(n).toLocaleString('id-ID');
+const cats = () => [...new Set(items.map(cat))].sort((a,b) => a.localeCompare(b));
+
+let timer;
+function toast(msg){
+  $('toast').textContent = msg; $('toast').hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 4000);
 }
 
-async function load() {
-  const { data: { session } } = await db.auth.getSession();
-  if (!session) return show(false);
-  const admin = await db.from("zp_admins").select("user_id").maybeSingle();
-  if (admin.error || !admin.data) {
-    await db.auth.signOut();
-    show(false);
-    $("#loginMsg").textContent = admin.error ? admin.error.message : "This account is not an admin.";
-    return;
+function detect(){
+  const keys = items.length ? Object.keys(items[0]) : null;
+  for (const f in ALIAS) col[f] = keys ? ALIAS[f].find(k => keys.includes(k)) : ALIAS[f][0];
+}
+
+async function load(){
+  if (demo) {
+    if (!items.length) items = [
+      {id:1,name:'Chaser4D',category:'Cinema 4D',price:250000,description:'Contoh produk',features:['Preset'],version:'1.0',compatibility:'2024+',active:true},
+      {id:2,name:'AutoRig4D',category:'Cinema 4D',price:350000,description:'Contoh produk',features:[],version:'1.2',compatibility:'2023+',active:true},
+      {id:3,name:'Face_CTRL',category:'Blender',price:200000,description:'Contoh produk',features:[],version:'2.0',compatibility:'4.0+',active:false}
+    ];
+  } else {
+    $('list').innerHTML = '<p class="sub">Memuat...</p>';
+    const {data,error} = await db.from(CONFIG.table).select('*');
+    if (error) { $('list').innerHTML = `<div class="note">Gagal memuat: ${esc(error.message)}</div>`; return; }
+    items = data;
   }
-  show(true);
-  await Promise.all([loadProducts(), loadSettings()]);
-}
-async function loadProducts() {
-  const { data, error } = await db.from("zp_products").select("*").order("created_at", { ascending: false });
-  if (error) return toast(error.message);
-  products = data;
-  const cats = [...new Set(products.map(p => p.category))];
-  const chosen = $("#filter").value;
-  $("#filter").innerHTML = `<option value="">All software</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  $("#filter").value = cats.includes(chosen) ? chosen : "";
-  $("#software").innerHTML = cats.map(c => `<option value="${esc(c)}">`).join("");
-  $("#total").textContent = products.length;
-  render();
-}
-async function loadSettings() {
-  const { data, error } = await db.from("zp_settings").select("data").eq("id", 1).single();
-  if (error) return toast(error.message);
-  const form = $("#settingsForm");
-  ["whatsapp", "email", "instagram", "tiktok"].forEach(k => form.elements[k].value = data.data[k] || "");
-  heroImage = data.data.heroImage || "";
-  preview(form, heroImage);
-}
-function render() {
-  const q = $("#search").value.toLowerCase(), cat = $("#filter").value;
-  $("#grid").innerHTML = products
-    .filter(p => (!cat || p.category === cat) && p.name.toLowerCase().includes(q))
-    .map(p => `<button type="button" class="item" data-id="${esc(p.id)}">
-      <span class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="">` : "No image"}</span>
-      <b>${esc(p.name)}</b><span class="muted">${esc(p.category)}</span><span class="price">${rp(p.price)}</span></button>`)
-    .join("") || `<p class="muted">No products found.</p>`;
+  detect(); render();
 }
 
-function openEditor(p) {
-  current = p;
-  dirty = false;
-  const form = $("#productForm");
-  form.reset();
-  ["name", "category", "price", "description"].forEach(k => form.elements[k].value = p?.[k] ?? "");
-  preview(form, p?.image);
-  $("#formTitle").textContent = p ? "Edit product" : "New product";
-  $("#remove").hidden = !p;
-  $("#formMsg").textContent = "";
-  $("#editor").showModal();
-}
-function closeEditor() {
-  if (dirty && !confirm("Discard unsaved changes?")) return;
-  $("#editor").close();
-}
-async function upload(file) {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = bmp.width * scale;
-  c.height = bmp.height * scale;
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  const blob = await new Promise(done => c.toBlob(done, "image/webp", 0.85));
-  const path = `${crypto.randomUUID()}.${blob.type.split("/")[1]}`;
-  const { error } = await db.storage.from("zp-images").upload(path, blob, { contentType: blob.type });
-  if (error) throw error;
-  return db.storage.from("zp-images").getPublicUrl(path).data.publicUrl;
-}
-async function busy(button, task, report) {
-  const label = button.textContent;
-  button.disabled = true;
-  button.textContent = "Please wait...";
-  try { await task(); }
-  catch (err) { report("Failed: " + err.message); }
-  button.disabled = false;
-  button.textContent = label;
-}
-const formError = text => $("#formMsg").textContent = text;
+function render(){
+  const all = cats();
+  if (filter !== 'Semua' && !all.includes(filter)) filter = 'Semua';
+  $('stats').textContent = `${items.length} produk · ${all.length} kategori`;
 
-$("#productForm").onsubmit = e => {
+  const warn = [];
+  if (demo) warn.push('Mode demo: perubahan tidak disimpan. Isi CONFIG untuk menyambung ke Supabase.');
+  if (!col.category) warn.push(`Kolom kategori belum ada. Jalankan di SQL Editor Supabase: alter table ${CONFIG.table} add column category text;`);
+  $('warn').textContent = warn.join(' '); $('warn').hidden = !warn.length;
+
+  $('chips').innerHTML = ['Semua',...all].map(c =>
+    `<button class="${c===filter?'on':''}" data-c="${esc(c)}">${esc(c)}<small>${c==='Semua'?items.length:items.filter(p=>cat(p)===c).length}</small></button>`).join('');
+
+  const q = $('search').value.toLowerCase();
+  const shown = items.filter(p => (filter==='Semua' || cat(p)===filter) && String(get(p,'name')||'').toLowerCase().includes(q));
+
+  $('list').innerHTML = all.map(c => {
+    const list = shown.filter(p => cat(p)===c);
+    if (!list.length) return '';
+    return `<section><div class="head"><h2>${esc(c)}</h2><span>${list.length}</span><button data-new="${esc(c)}">+ Tambah</button></div>
+      <div class="grid">${list.map(p => `<button class="card" data-id="${esc(p.id)}">
+        <h3>${esc(get(p,'name'))}</h3><p>${esc(get(p,'desc'))}</p>
+        <footer><span>${esc(rupiah(get(p,'price')))}</span><span class="badge">${col.active ? (get(p,'active')?'● Tampil':'○ Draft') : ''}</span></footer>
+      </button>`).join('')}</div></section>`;
+  }).join('') || '<p class="sub">Belum ada produk yang cocok.</p>';
+}
+
+function openPanel(p, category){
+  editing = p;
+  const fields = Object.keys(ALIAS).filter(f => col[f]);
+  $('panel').innerHTML = `<h2>${p ? 'Edit produk' : 'Produk baru'}</h2>` + fields.map(f => {
+    let v = p ? get(p,f) : (f==='category' ? category : f==='active' ? true : '');
+    if (v === 'Tanpa kategori') v = '';
+    if (Array.isArray(v)) v = v.join('\n');
+    if (f==='active') return `<label class="check"><input type="checkbox" name="${f}" ${v?'checked':''}> ${LABEL[f]}</label>`;
+    const area = f==='desc' || f==='features';
+    return `<label for="f_${f}">${LABEL[f]}</label>` + (area
+      ? `<textarea id="f_${f}" name="${f}" rows="4">${esc(v)}</textarea>`
+      : `<input id="f_${f}" name="${f}" value="${esc(v)}" ${f==='name'?'required':''} ${f==='price'?'type="number" min="0"':''} ${f==='category'?'list="catList"':''}>`);
+  }).join('') + `<datalist id="catList">${cats().filter(c=>c!=='Tanpa kategori').map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <div class="row">${p?'<button type="button" class="danger" id="del">Hapus</button>':''}<button type="button" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>`;
+  $('panel').hidden = $('shade').hidden = false;
+  $('cancel').onclick = closePanel;
+  if (p) $('del').onclick = remove;
+}
+function closePanel(){ $('panel').hidden = $('shade').hidden = true; }
+
+$('panel').onsubmit = async e => {
   e.preventDefault();
-  const form = e.target;
-  busy(e.submitter || form.querySelector(".primary"), async () => {
-    const file = form.querySelector("[type=file]").files[0];
-    const values = {
-      name: form.elements.name.value.trim(),
-      category: form.elements.category.value.trim(),
-      price: Number(form.elements.price.value),
-      description: form.elements.description.value,
-      image: file ? await upload(file) : current?.image || ""
-    };
-    const query = current
-      ? db.from("zp_products").update(values).eq("id", current.id)
-      : db.from("zp_products").insert(values);
-    const { error } = await query.select().single();
-    if (error) throw error;
-    $("#editor").close();
-    await loadProducts();
-    toast("Product saved");
-  }, formError);
-};
-$("#remove").onclick = e => {
-  if (!confirm(`Delete "${current.name}"? This cannot be undone.`)) return;
-  busy(e.target, async () => {
-    const { error } = await db.from("zp_products").delete().eq("id", current.id).select().single();
-    if (error) throw error;
-    $("#editor").close();
-    await loadProducts();
-    toast("Product deleted");
-  }, formError);
-};
-$("#settingsForm").onsubmit = e => {
-  e.preventDefault();
-  const form = e.target;
-  busy(e.submitter || form.querySelector(".primary"), async () => {
-    const input = form.querySelector("[type=file]");
-    const values = Object.fromEntries(new FormData(form));
-    values.heroImage = input.files[0] ? await upload(input.files[0]) : heroImage;
-    const { error } = await db.from("zp_settings").update({ data: values }).eq("id", 1).select().single();
-    if (error) throw error;
-    heroImage = values.heroImage;
-    input.value = "";
-    toast("Settings saved");
-  }, toast);
-};
-
-document.addEventListener("click", e => {
-  const tab = e.target.closest("[data-tab]");
-  if (tab) {
-    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b === tab));
-    $("#products").hidden = tab.dataset.tab !== "products";
-    $("#settings").hidden = tab.dataset.tab !== "settings";
+  const form = e.target.elements, row = {};
+  // fitur disimpan sebagai array kalau data yang ada berbentuk array
+  const asArray = items.some(p => Array.isArray(get(p,'features')));
+  for (const f in ALIAS) {
+    if (!col[f]) continue;
+    const el = form.namedItem(f);
+    let v = f==='active' ? el.checked : el.value.trim();
+    if (f==='price') v = v === '' ? null : Number(v);
+    if (f==='features' && asArray) v = v.split('\n').map(s=>s.trim()).filter(Boolean);
+    row[col[f]] = v;
   }
-  const item = e.target.closest("[data-id]");
-  if (item) openEditor(products.find(p => p.id === item.dataset.id));
-});
-document.addEventListener("change", e => {
-  if (e.target.type !== "file" || !e.target.files[0]) return;
-  preview(e.target.closest("form"), URL.createObjectURL(e.target.files[0]));
-});
-$("#productForm").oninput = () => dirty = true;
-$("#editor").oncancel = e => { e.preventDefault(); closeEditor(); };
-$("#close").onclick = closeEditor;
-$("#add").onclick = () => openEditor(null);
-$("#search").oninput = render;
-$("#filter").onchange = render;
+  if (demo) {
+    if (editing) Object.assign(editing,row); else items.push({id:Date.now(),...row});
+  } else {
+    $('save').disabled = true;
+    const t = db.from(CONFIG.table);
+    const {data,error} = await (editing ? t.update(row).eq('id',editing.id) : t.insert(row)).select();
+    $('save').disabled = false;
+    if (error || !data.length) return toast('Gagal simpan: ' + (error?.message || 'ditolak, cek policy RLS'));
+  }
+  closePanel(); toast('Produk tersimpan'); demo ? render() : load();
+};
 
-async function signIn() {
-  const button = $("#signin");
-  $("#loginMsg").textContent = "";
-  await busy(button, async () => {
-    const { error } = await db.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
-    if (error) throw error;
-    $("#password").value = "";
-    await load();
-  }, text => $("#loginMsg").textContent = text);
+async function remove(){
+  if (!confirm(`Hapus "${get(editing,'name')}"?`)) return;
+  if (demo) items = items.filter(p => p !== editing);
+  else {
+    const {data,error} = await db.from(CONFIG.table).delete().eq('id',editing.id).select();
+    if (error || !data.length) return toast('Gagal hapus: ' + (error?.message || 'ditolak, cek policy RLS'));
+  }
+  closePanel(); toast('Produk dihapus'); demo ? render() : load();
 }
 
-if (!window.supabase) {
-  $("#loginMsg").textContent = "Supabase library did not load. Check your connection.";
-  $("#signin").disabled = true;
-} else {
-  db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  $("#signin").onclick = signIn;
-  $("#password").onkeydown = e => { if (e.key === "Enter") signIn(); };
-  $("#signout").onclick = async () => { await db.auth.signOut(); location.reload(); };
-  load().catch(err => $("#loginMsg").textContent = err.message);
+function showApp(){
+  $('login').hidden = true; $('app').hidden = false;
+  $('info').textContent = demo ? 'Mode demo (belum tersambung).' : `Project: ${CONFIG.url} · Tabel: ${CONFIG.table}`;
+  load();
 }
+function tab(s){
+  $('viewS').hidden = !s; $('viewP').hidden = s;
+  $('tabS').classList.toggle('on',s); $('tabP').classList.toggle('on',!s);
+}
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if (demo) return showApp();
+  if (!db) return toast('Library Supabase gagal dimuat, cek koneksi internet');
+  $('loginBtn').disabled = true;
+  const {error} = await db.auth.signInWithPassword({email:$('email').value, password:$('pass').value});
+  $('loginBtn').disabled = false;
+  error ? toast('Login gagal: ' + error.message) : showApp();
+};
+$('logout').onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
+$('tabP').onclick = () => tab(false);
+$('tabS').onclick = () => tab(true);
+$('add').onclick = () => openPanel(null, filter==='Semua' ? '' : filter);
+$('search').oninput = render;
+$('shade').onclick = closePanel;
+document.onkeydown = e => { if (e.key === 'Escape') closePanel(); };
+$('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { filter = b.dataset.c; render(); } };
+$('list').onclick = e => {
+  const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]');
+  if (n) openPanel(null, n.dataset.new);
+  else if (c) openPanel(items.find(p => String(p.id) === c.dataset.id));
+};
+if (db) db.auth.getSession().then(({data}) => { if (data.session) showApp(); });
 </script>
 </body>
 </html>
