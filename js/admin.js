@@ -224,8 +224,62 @@ function renderTexts(){
 }
 const paint = () => { paintMini(); paintInsp(); };
 
+// ===== halaman preview + update tanpa kedip =====
+let page = 'home';
+const NAVP = {nav_home:'home', nav_plugins:'plugins', nav_faq:'faq', nav_contact:'contact'};
+const pagebar = () => `<div class="pagebar">${[['home','Home'],['plugins','Plugins'],['faq','FAQ'],['contact','Contact']]
+  .map(([k,l]) => `<button type="button" data-page="${k}" class="${page===k?'on':''}">${l}</button>`).join('')}</div>`;
+const elx = (id, tag, extra = '') => {
+  const st = draft.styles[id] || {};
+  return `<${tag} class="el ${extra}${st.align ? ' al-'+st.align : ''}${st.size ? ' sz-'+st.size : ''}${is('el',id) ? ' sel' : ''}${draft[id] ? '' : ' ph'}" data-el="${id}" tabindex="0">${esc(draft[id] || EL[id][2] || NOTE_ABOUT)}</${tag}>`;
+};
+function paintPage(){
+  const d = draft;
+  const cats = data.categories.length ? data.categories.map(c => c.name) : ['Rigging','Animation','Utility'];
+  const prods = data.products.length ? data.products.map(p => p.name) : ['Nama plugin','Nama plugin','Nama plugin'];
+  let body = '';
+  if (page === 'plugins') {
+    body = `<div class="s-pad"><div class="m-chips"><div><b>All</b><em>${data.products.length}</em></div>${cats.map(n => `<div><b>${esc(n)}</b><em>${data.products.filter(p => p.category === n).length}</em></div>`).join('')}</div>
+      <div class="m-cards">${prods.slice(0,6).map(n => `<div><i></i><b>${esc(n)}</b></div>`).join('')}</div>
+      <p class="pg-note">Daftar ini otomatis dari tab Produk dan Kategori.</p></div>`;
+  } else if (page === 'contact') {
+    const cs = data.contacts.length ? data.contacts : [{label:'Instagram',url:'https://instagram.com/...'}];
+    body = `<div class="s-pad"><div class="m-list">${cs.map(c => `<div><span>↗</span><b>${esc(c.label)}</b><em>${esc(c.url)}</em></div>`).join('')}</div>
+      <p class="pg-note">Isi halaman ini diatur di tab Kontak.</p></div>`;
+  } else {
+    body = `<div class="s-pad"><div class="m-list"><div><span>01</span><b>Pertanyaan 1</b><em>+</em></div><div><span>02</span><b>Pertanyaan 2</b><em>+</em></div><div><span>03</span><b>Pertanyaan 3</b><em>+</em></div></div>
+      <p class="pg-note">Isi FAQ belum bisa diatur dari Teks Web.</p></div>`;
+  }
+  $('mini').innerHTML = pagebar() +
+    `<div class="s-nav"><span class="logo">${elx('brand','span','brand')}<b>.</b></span><span class="s-links">${['nav_home','nav_plugins','nav_faq','nav_contact'].map(k => elx(k,'span','nl')).join('')}</span></div>` +
+    body +
+    `<div class="s-footer"><div class="sf-grid"><div class="sf-brand"><div class="flogo">${esc(d.brand || 'ZENORA')}<b>.</b></div>${elx('footer_about','div','dim')}</div>
+      <div>${elx('f_explore','div','fh')}<span>All plugins</span></div><div>${elx('f_help','div','fh')}<span>FAQ</span><span>Contact</span></div><div>${elx('f_social','div','fh')}<span>Instagram ↗</span></div></div>
+      <div class="sf-bot">${elx('footer','span')}${elx('footer_note','span')}</div></div>`;
+}
+function markSel(){
+  $('mini').querySelectorAll('.sel').forEach(n => n.classList.remove('sel'));
+  if (!sel) return;
+  const n = $('mini').querySelector(sel.t === 'el' ? `[data-el="${sel.id}"]` : `[data-sec="${sel.id}"]`);
+  if (n) n.classList.add('sel');
+}
+function patchEl(id){
+  const v = draft[id];
+  $('mini').querySelectorAll(`[data-el="${id}"]`).forEach(n => { n.textContent = v || EL[id][2] || NOTE_ABOUT; n.classList.toggle('ph', !v); });
+  if (id === 'brand') { const f = $('mini').querySelector('.flogo'); if (f) f.innerHTML = esc(v || 'ZENORA') + '<b>.</b>'; }
+}
+function applyStyle(id){
+  const s = draft.styles[id] || {};
+  $('mini').querySelectorAll(`[data-el="${id}"]`).forEach(n => {
+    n.className = n.className.replace(/\b(al|sz)-\S+/g, '').replace(/\s+/g, ' ').trim();
+    if (s.align) n.classList.add('al-' + s.align);
+    if (s.size) n.classList.add('sz-' + s.size);
+  });
+}
+
 function paintMini(){
   syncExtra();
+  if (page !== 'home') return paintPage();
   const d = draft, st = id => d.styles[id] || {};
   const lay = ['left','center'].includes(d.layout_hero) ? d.layout_hero : 'right', catLay = d.layout_cats === 'list' ? 'list' : 'cards';
   const list = parseSections(d.sections);
@@ -244,7 +298,7 @@ function paintMini(){
     about:`<div class="s-pad">${e('h_about','div','h3')}${e('about','div','dim')}</div>`,
     cta:`<div class="s-cta">${e('cta','div','mid')}${e('btn_cta','span','pill white')}</div>`
   };
-  $('mini').innerHTML = `<div class="s-nav"><span class="logo">${e('brand','span','brand')}<b>.</b></span><span class="s-links">${['nav_home','nav_plugins','nav_faq','nav_contact'].map(k => e(k,'span','nl')).join('')}</span></div>
+  $('mini').innerHTML = pagebar() + `<div class="s-nav"><span class="logo">${e('brand','span','brand')}<b>.</b></span><span class="s-links">${['nav_home','nav_plugins','nav_faq','nav_contact'].map(k => e(k,'span','nl')).join('')}</span></div>
     ${list.map(x => `<section class="s-sec${x.on?'':' off'}${is('sec',x.id)?' sel':''}" data-sec="${x.id}"><div class="s-bar" draggable="true"><span class="grip">⋮⋮</span><em>${SECTIONS[x.id]}${x.on?'':' · disembunyikan'}</em></div><div class="s-body">${body[x.id]}</div></section>`).join('')}
     <div class="s-footer"><div class="sf-grid"><div class="sf-brand"><div class="flogo">${esc(d.brand || 'ZENORA')}<b>.</b></div>${e('footer_about','div','dim')}</div>
       <div>${e('f_explore','div','fh')}<span>All plugins</span><span>${esc(cats[0])}</span></div>
@@ -275,26 +329,36 @@ function paintInsp(){
     <div class="ctl"><label>Posisi</label><div class="two"><button type="button" data-move="-1" ${i?'':'disabled'}>↑ Naik</button><button type="button" data-move="1" ${i<list.length-1?'':'disabled'}>↓ Turun</button></div></div>
     <button type="button" data-eye>${x.on ? 'Sembunyikan bagian' : 'Tampilkan bagian'}</button>`;
 }
-function choose(next){
-  sel = next; paint();
+function choose(next, full){
+  sel = next;
+  if (full) paintMini(); else markSel();
+  paintInsp();
   const t = $('insText'); if (t) t.focus({preventScroll:true});
   if (matchMedia('(max-width:900px)').matches) $('insp').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 const F = $('textForm');
 F.addEventListener('click', e => {
   const t = e.target, el = t.closest('.el');
-  if (el && el.closest('#mini')) return choose({t:'el', id:el.dataset.el});
+  const pg = t.closest('[data-page]');
+  if (pg) { page = pg.dataset.page; sel = null; paint(); return; }
+  if (el && el.closest('#mini')) {
+    const id = el.dataset.el, np = NAVP[id];
+    if (np && np !== page) { page = np; return choose({t:'el', id}, true); }
+    return choose({t:'el', id});
+  }
   const bar = t.closest('.s-bar');
   if (bar) return choose({t:'sec', id:bar.closest('[data-sec]').dataset.sec});
   const b = t.closest('button');
   if (!b || !sel || !b.closest('#insp')) return;
-  if (b.hasAttribute('data-reset')) { delete draft.styles[sel.id]; draft[sel.id] = ''; return choose(sel); }
+  if (b.hasAttribute('data-reset')) { delete draft.styles[sel.id]; draft[sel.id] = ''; patchEl(sel.id); applyStyle(sel.id); return paintInsp(); }
   if (b.dataset.v !== undefined) {
     const name = b.closest('[data-seg]').dataset.seg;
     if (name === 'align' || name === 'size') {
       const o = draft.styles[sel.id] = draft.styles[sel.id] || {};
       o[name] = name === 'align' && o.align === b.dataset.v ? '' : b.dataset.v;
-    } else draft[name] = b.dataset.v;
+      applyStyle(sel.id); return paintInsp();
+    }
+    draft[name] = b.dataset.v;
     return paint();
   }
   const list = parseSections(draft.sections), i = list.findIndex(x => x.id === sel.id);
@@ -305,7 +369,7 @@ F.addEventListener('click', e => {
 });
 F.addEventListener('input', e => {
   if (e.target.id !== 'insText' || !sel) return;
-  draft[sel.id] = e.target.value; paintMini();
+  draft[sel.id] = e.target.value; patchEl(sel.id);
 });
 F.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
