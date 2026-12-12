@@ -63,3 +63,13 @@ textarea{resize:vertical}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 @keyframes pop{from{opacity:0;transform:translate(-50%,-47%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.media .items{display:flex;flex-direction:column;gap:8px}.media.photos .items{flex-direction:row;flex-wrap:wrap}
+.media .items:not(:empty){margin-bottom:10px}
+.media figure{width:120px}.media figure img{display:block;width:100%;height:90px;object-fit:cover;border-radius:10px}
+.media figure div{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:12px;color:var(--mute)}
+.media figure button{padding:2px 10px}
+.vid{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.vid span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:12px}
+.media .add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.media .add input[type=url]{flex:1;min-width:180px}
+.media .filebtn{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text);text-transform:none;letter-spacing:0;font-size:14px}

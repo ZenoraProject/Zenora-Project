@@ -4,9 +4,9 @@ const $ = id => document.getElementById(id);
 const demo = !CONFIG.url || !CONFIG.key;
 const db = !demo && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
-const LABEL = {image:'Foto plugin',name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
+const LABEL = {images:'Foto plugin (yang pertama jadi sampul)',demo_videos:'Video demo',tutorial_videos:'Video tutorial',name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
 const FIELDS = {
-  products:['image','name','category','price','description','features','version','compatibility','active'],
+  products:['images','name','category','price','description','features','version','compatibility','demo_videos','tutorial_videos','active'],
   categories:['name','description'],
   contacts:['label','url']
 };
@@ -38,7 +38,7 @@ async function load(){
     if (!data.categories.length) data = {
       categories:['Rigging','Animation','Utility'].map((name,i) => ({id:i+1,name,description:'',sort_order:(i+1)*10})),
       products:[['AutoRig4D','Rigging',350000],['Face_CTRL','Rigging',200000],['Chaser4D','Animation',250000],['Measurements 4D','Utility',150000]]
-        .map(([name,category,price],i) => ({id:i+1,name,category,price,description:'Contoh plugin',features:'',version:'1.0',compatibility:'2024+',active:true})),
+        .map(([name,category,price],i) => ({id:i+1,name,category,price,description:'Contoh plugin',images:'',demo_videos:'',tutorial_videos:'',features:'',version:'1.0',compatibility:'2024+',active:true})),
       contacts:[{id:1,label:'Instagram',url:'https://instagram.com/zenoraproject',sort_order:10}],
       settings:{tagline:'Plugin untuk workflow.'}
     };
@@ -84,6 +84,56 @@ function render(){
 }
 
 // Kecilkan foto lalu unggah; di mode demo disimpan sementara
+// Daftar foto / video, disimpan sebagai satu link per baris
+const toList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
+const videoName = u => /youtu/i.test(u) ? 'YouTube' : /vimeo/i.test(u) ? 'Vimeo' : /^data:video|\.(mp4|webm|mov)(\?|$)/i.test(u) ? 'File video' : 'Link';
+function mediaItems(kind, list){
+  return list.map((u,i) => kind === 'images'
+    ? `<figure><img src="${esc(u)}" alt=""><div>${i ? `<button type="button" data-left="${i}" aria-label="Geser ke depan">←</button>` : '<span>Sampul</span>'}<button type="button" data-drop="${i}" aria-label="Hapus">✕</button></div></figure>`
+    : `<div class="vid"><b>${videoName(u)}</b><span>${esc(u.startsWith('data:') ? 'file uji coba' : u)}</span><button type="button" data-drop="${i}" aria-label="Hapus">✕</button></div>`).join('');
+}
+function media(name, value){
+  const photo = name === 'images', list = toList(value);
+  return `<label>${LABEL[name]}</label><div class="media ${photo?'photos':''}" data-kind="${name}">
+    <textarea name="${name}" hidden>${esc(list.join('\n'))}</textarea><div class="items">${mediaItems(name, list)}</div>
+    <div class="add">${photo ? '' : '<input type="url" data-link-input placeholder="Tempel link YouTube / video"><button type="button" data-addlink>Tambah</button>'}
+    <label class="filebtn">${photo ? '+ Tambah foto' : 'Unggah MP4'}<input type="file" data-media ${photo?'accept="image/*" multiple':'accept="video/mp4,video/webm,video/quicktime" multiple'} hidden></label></div></div>`;
+}
+const mediaList = box => toList(box.querySelector('textarea').value);
+function setMedia(box, list){
+  box.querySelector('textarea').value = list.join('\n');
+  box.querySelector('.items').innerHTML = mediaItems(box.dataset.kind, list);
+}
+function addLink(box){
+  const input = box.querySelector('[data-link-input]');
+  let url = input?.value.trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  setMedia(box, [...mediaList(box), url]); input.value = '';
+}
+async function uploadVideo(file){
+  if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name} lebih dari 50 MB, pakai link YouTube saja`);
+  if (demo) return URL.createObjectURL(file) + '#.mp4';
+  const ext = (file.name.split('.').pop() || 'mp4').toLowerCase();
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  const {error} = await db.storage.from('images').upload(path, file, {contentType:file.type});
+  if (error) throw error;
+  return db.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+async function addFiles(input){
+  const box = input.closest('.media'), button = box.closest('form').querySelector('.primary');
+  const files = [...input.files]; input.value = '';
+  button.disabled = true;
+  for (const [n,file] of files.entries()) {
+    toast(`Mengunggah ${n+1} dari ${files.length}...`);
+    try {
+      const url = box.dataset.kind === 'images' ? await upload(file) : await uploadVideo(file);
+      setMedia(box, [...mediaList(box), url]); toast('Sudah diunggah, tekan Simpan');
+    } catch (x) { toast('Gagal unggah: ' + x.message); }
+  }
+  button.disabled = false;
+}
+
 async function upload(file){
   const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width,bmp.height));
   const c = document.createElement('canvas'); c.width = bmp.width*k; c.height = bmp.height*k;
@@ -106,6 +156,7 @@ function setPic(box, url){
 }
 document.onchange = async e => {
   if (e.target.type !== 'file' || !e.target.files[0]) return;
+  if ('media' in e.target.dataset) return addFiles(e.target);
   const box = e.target.closest('.pick'), button = box.closest('form').querySelector('.primary');
   button.disabled = true; toast('Mengunggah foto...');
   try { setPic(box, await upload(e.target.files[0])); toast('Foto siap, tekan Simpan'); }
@@ -158,12 +209,14 @@ $('textForm').onsubmit = async e => {
 function openPanel(t, item, category){
   table = t; editing = item;
   const fields = FIELDS[t].filter(f => !item || f in item);
+  if (t==='products' && item && !('images' in item)) toast('Jalankan update.sql dulu supaya foto & video muncul');
   $('panel').innerHTML = `<h2>${item?'Edit':'Tambah'} ${WHAT[t]}</h2><div class="fields">` + fields.map(f => {
     const box = html => `<div class="f${['category','price','version','compatibility'].includes(f)?' half':''}">${html}</div>`;
     let v = item ? item[f] : (f==='category' ? category : f==='active' ? true : '');
     if (Array.isArray(v)) v = v.join('\n');
     if (f==='active') return box(`<label class="check"><input type="checkbox" name="${f}" ${v!==false?'checked':''}> ${LABEL[f]}</label>`);
-    if (f==='image') return box(picker(f, v || '', LABEL[f]));
+    if (f==='images') return box(media(f, v || item?.image || ''));
+    if (f==='demo_videos' || f==='tutorial_videos') return box(media(f, v));
     const head = `<label for="f_${f}">${LABEL[f]}</label>`;
     if (f==='category') return box(head + `<select id="f_${f}" name="${f}" required><option value="">Pilih...</option>${catNames().map(c => `<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`);
     if (f==='description' || f==='features') return box(head + `<textarea id="f_${f}" name="${f}" rows="3">${esc(v)}</textarea>`);
@@ -177,6 +230,7 @@ function closePanel(){ $('panel').hidden = $('shade').hidden = true; }
 $('panel').onsubmit = async e => {
   e.preventDefault();
   const form = e.target.elements, row = {}, list = data[table];
+  document.querySelectorAll('#panel .media').forEach(addLink);
   for (const f of FIELDS[table]) {
     const el = form.namedItem(f);
     if (!el) continue;
@@ -184,6 +238,7 @@ $('panel').onsubmit = async e => {
     if (f==='price') v = v==='' ? null : Number(v);
     if (f==='features' && list.some(p => Array.isArray(p.features))) v = v.split('\n').map(s=>s.trim()).filter(Boolean);
     row[f] = v;
+    if (f==='images') row.image = toList(v)[0] || null;
   }
   if (table==='categories') {
     const n = row.name.toLowerCase();
@@ -262,13 +317,19 @@ $('logout').onclick = async () => { if (db) await db.auth.signOut(); location.re
 $('add').onclick = () => openPanel('products', null, filter==='Semua' ? '' : filter);
 $('search').oninput = render;
 $('shade').onclick = closePanel;
-document.onkeydown = e => { if (e.key === 'Escape') closePanel(); };
+document.onkeydown = e => {
+  if (e.key === 'Escape') closePanel();
+  if (e.key === 'Enter' && e.target.matches('[data-link-input]')) { e.preventDefault(); addLink(e.target.closest('.media')); }
+};
 document.onclick = e => {
   const el = s => e.target.closest(s);
   let b;
   if (b = el('[data-tab]')) tab(b.dataset.tab);
   else if (b = el('[data-c]')) { filter = b.dataset.c; render(); }
   else if (b = el('[data-new]')) openPanel('products', null, b.dataset.new);
+  else if (b = el('[data-addlink]')) addLink(b.closest('.media'));
+  else if (b = el('[data-drop]')) { const m = b.closest('.media'); setMedia(m, mediaList(m).filter((_,i) => i !== +b.dataset.drop)); }
+  else if (b = el('[data-left]')) { const m = b.closest('.media'), l = mediaList(m), i = +b.dataset.left; [l[i-1],l[i]] = [l[i],l[i-1]]; setMedia(m, l); }
   else if (b = el('[data-clear]')) setPic(b.closest('.pick'), '');
   else if (b = el('[data-new-row]')) openPanel(b.dataset.newRow, null);
   else if (b = el('.card[data-id]')) {
