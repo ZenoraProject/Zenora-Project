@@ -107,9 +107,13 @@
     if (warp) ['translate', 'rotate', 'scale'].forEach(p => warp.style.setProperty(p, 'none', 'important'));
     const glow = orb.querySelector('.glow');
     if (glow) glow.style.setProperty('translate', 'none', 'important');
+    const pop = orb.querySelector('.pop');
+    if (pop) pop.style.cssText += ';position:absolute;inset:0;';
+    // Ukuran kanvas: 130% dari kotak bola, di tengah, selalu persegi
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
-    (orb.querySelector('.pop') || orb).appendChild(cv);
+    cv.style.cssText = 'position:absolute;left:50%;top:50%;width:130%;height:130%;margin:-65% 0 0 -65%;pointer-events:none;filter:drop-shadow(0 0 6px #3d7bff66)';
+    (pop || orb).appendChild(cv);
     const o = {orb, cv, ctx: cv.getContext('2d'), pulses: [], ox: 0, oy: 0, ax: 0, ay: 0};
     items.push(o);
     if (calm.matches) { requestAnimationFrame(() => draw(o, 3000)); return; }
