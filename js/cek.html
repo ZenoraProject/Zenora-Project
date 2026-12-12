@@ -1,0 +1,46 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cek admin</title>
+<body style="font:16px/1.8 system-ui;max-width:520px;margin:24px auto;padding:0 16px">
+<h2>Cek login admin</h2>
+<form id="f">
+  <p><input name="email" type="email" value="projectzenora@gmail.com" required></p>
+  <p><input name="password" type="password" placeholder="Password admin" required></p>
+  <button>Cek sekarang</button>
+</form>
+<ol id="log"></ol>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+const form = document.getElementById("f");
+const log = t => document.getElementById("log").insertAdjacentHTML("beforeend", "<li></li>") ||
+  (document.getElementById("log").lastChild.textContent = t);
+
+form.onsubmit = async e => {
+  e.preventDefault();
+  document.getElementById("log").textContent = "";
+  try {
+    if (!window.supabase) return log("GAGAL: library Supabase tidak termuat. Cek internet.");
+    if (typeof SUPABASE_URL === "undefined") return log("GAGAL: config.js tidak ditemukan atau salah tulis.");
+    if (SUPABASE_URL.includes("TEMPEL") || SUPABASE_KEY.includes("TEMPEL")) return log("GAGAL: config.js belum diisi.");
+    log("OK: config.js terbaca");
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const tabel = await db.from("zp_products").select("id").limit(1);
+    if (tabel.error) return log("GAGAL baca tabel: " + tabel.error.message);
+    log("OK: tabel produk terbaca");
+
+    const login = await db.auth.signInWithPassword(Object.fromEntries(new FormData(form)));
+    if (login.error) return log("GAGAL login: " + login.error.message);
+    log("OK: email dan password benar");
+
+    const admin = await db.from("zp_admins").select("user_id").maybeSingle();
+    if (admin.error || !admin.data) return log("GAGAL: akun belum terdaftar admin. Jalankan ulang SQL lengkap.");
+    log("BERHASIL: semua beres, sekarang buka admin.html");
+  } catch (err) {
+    log("GAGAL: " + err.message);
+  }
+};
+</script>
+</body>
