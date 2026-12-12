@@ -38,10 +38,10 @@ document.getElementById("login").addEventListener("submit", e => e.preventDefaul
 window.addEventListener("error", e => {
   document.getElementById("status").textContent = "Error: " + e.message;
 });
-</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
 <script>
+const SUPABASE_URL = "https://wqlzrctsyxuwaeccualy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_VwqB1vmbSatek1_cQiUbHA_pmy9DKmw";
+</script>
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
