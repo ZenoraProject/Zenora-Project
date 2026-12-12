@@ -1,0 +1,23 @@
+/* Bola hero: satu sumber untuk toko dan admin */
+.orb{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
+.orb i,.orb .warp,.orb .pop{position:absolute;pointer-events:none}
+.orb i{border-radius:50%}
+.orb .warp,.orb .pop{inset:0;display:grid;place-items:center}
+.orb .glow{width:84%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff55,#3d7bff00 68%);filter:blur(28px);translate:calc(var(--x,0)*50px) calc(var(--y,0)*50px);animation:breathe 6s ease-in-out infinite}
+.orb .warp{translate:calc(var(--x,0)*40px) calc(var(--y,0)*40px);rotate:var(--ang,0rad);scale:var(--sx,1) var(--sy,1)}
+.orb .core{position:relative;width:56%;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;transform:translateZ(0);background:#0a1233;box-shadow:0 0 90px #3d7bff55,inset 0 -24px 48px #00000066,inset 0 0 28px #ffffff1f;animation:float 8s ease-in-out infinite}
+.orb .core::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 32% 24%,#ffffff55,#ffffff00 40%)}
+.orb .core i{filter:blur(20px);mix-blend-mode:screen}
+.orb .core .a{width:80%;height:80%;left:-10%;top:-6%;background:#3d7bff;animation:d1 9s ease-in-out infinite}
+.orb .core .b{width:70%;height:70%;right:-14%;bottom:-10%;background:#7a5cff;animation:d2 11s ease-in-out infinite}
+.orb .core .c{width:52%;height:52%;left:26%;top:30%;background:#5fd0ff;animation:d3 7s ease-in-out infinite}
+.orb .pop.jelly{animation:jelly .9s ease-out}
+.orb .drop{width:0;height:0;border:1.5px solid #9db8ff;opacity:0;translate:-50% -50%;box-shadow:0 0 22px #3d7bff66,inset 0 0 16px #3d7bff44;animation:drop 1.6s cubic-bezier(.15,.6,.3,1) forwards}
+@keyframes breathe{50%{scale:1.1}}
+@keyframes float{50%{scale:1.04}}
+@keyframes d1{0%,100%{translate:0 0}50%{translate:28% 18%}}
+@keyframes d2{0%,100%{translate:0 0}50%{translate:-30% -22%}}
+@keyframes d3{0%,100%{translate:0 0}33%{translate:-24% 26%}66%{translate:22% -18%}}
+@keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.88,1.1)}48%{transform:scale(1.09,.93)}72%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
+@keyframes drop{0%{width:0;height:0;opacity:.9}100%{width:300px;height:300px;opacity:0}}
+@media(prefers-reduced-motion:reduce){.orb *{animation:none!important}}
