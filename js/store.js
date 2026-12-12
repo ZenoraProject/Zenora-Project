@@ -31,7 +31,7 @@ const cslug = c => slug(c.name) || 'c' + c.id;
 const count = c => products.filter(p => p.category === c.name).length;
 
 // Gambar utama: blob biru dengan cincin tipis, mengikuti kursor dengan lembut
-const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><div class="warp"><div class="pop"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="blob"></i></div></div></div>';
+const heroArt = () => '<div class="orb" role="img" aria-label="Soft glowing orb"><i class="glow"></i><div class="warp"><div class="pop"><div class="core"><i class="a"></i><i class="b"></i><i class="c"></i></div></div></div></div>';
 
 const card = p => `<a class="card" href="/plugin/${esc(pslug(p))}" data-link><div class="pic"><img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy"></div>
   <div class="body"><p class="mono">${esc(p.category || 'Cinema 4D')}</p><h3>${esc(p.name)}</h3><div class="foot"><span>${esc(rp(p.price))}</span><i>View →</i></div></div></a>`;
