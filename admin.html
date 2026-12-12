@@ -42,8 +42,19 @@ section{margin-top:28px;animation:up .4s ease both}
 .item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .item div{flex:1;min-width:180px;overflow-wrap:anywhere}.item small{display:block;color:var(--mute)}
 .item button:disabled{opacity:.25;cursor:default}
-.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pick img{width:120px;height:90px;object-fit:cover;border-radius:10px}
-.pick .filebtn{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pick img{width:100%;height:170px;object-fit:cover;border-radius:10px}
+.pick .filebtn{text-transform:none;letter-spacing:0;font-size:14px;margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text)}
+.preview{border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:16px;background:radial-gradient(circle at 85% 40%,#3d7bff40,transparent 55%),var(--card)}
+.preview small{color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-size:11px}
+.pv{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-top:14px;min-height:120px;overflow-wrap:anywhere}.pv>div{min-width:0}
+.pv h3{font-size:clamp(24px,4vw,40px);letter-spacing:-.04em;line-height:1.05}.pv p{color:var(--mute);margin-top:10px;max-width:420px}
+.pv img{width:160px;height:120px;object-fit:cover;border-radius:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+fieldset{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px 22px;min-width:0}
+fieldset h2{font-size:17px;letter-spacing:-.02em}
+.savebar{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 12px 12px 22px;border:1px solid var(--line);border-radius:99px;background:#0e0f12f2;color:var(--mute)}
+.savebar .primary{margin-left:auto}
+@media(max-width:760px){.cards{grid-template-columns:1fr}.pv{flex-direction:column;align-items:flex-start}.savebar span{display:none}}
 .box{max-width:640px}.box .primary{margin-top:20px}
 .badge{font-size:11px;color:var(--mute);font-weight:400}
 .note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;overflow-wrap:anywhere}
@@ -106,7 +117,7 @@ textarea{resize:vertical}
     <div id="view-teks" hidden>
       <h1>Teks Web</h1>
       <p class="sub">Tulisan yang tampil di halaman utama.</p>
-      <form id="textForm" class="box"></form>
+      <form id="textForm"></form>
     </div>
     <div id="view-kontak" hidden>
       <h1>Kontak</h1>
@@ -130,11 +141,6 @@ const $ = id => document.getElementById(id);
 const demo = !CONFIG.url || !CONFIG.key;
 const db = !demo && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
-const TEXTS = [
-  ['whatsapp','Nomor WhatsApp untuk checkout (62...)'],
-  ['tagline','Tagline utama'], ['hero_desc','Deskripsi di bawah tagline'],
-  ['about','Tentang ZenoraProject'], ['cta','Ajakan plugin custom'], ['footer','Teks footer']
-];
 const LABEL = {image:'Foto plugin',name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
 const FIELDS = {
   products:['image','name','category','price','description','features','version','compatibility','active'],
@@ -233,6 +239,7 @@ function setPic(box, url){
   box.querySelector('[type=hidden]').value = url;
   const i = box.querySelector('img'); i.src = url; i.hidden = !url;
   box.querySelector('[data-clear]').hidden = !url;
+  if (box.closest('#textForm')) preview();
 }
 document.onchange = async e => {
   if (e.target.type !== 'file' || !e.target.files[0]) return;
@@ -243,17 +250,45 @@ document.onchange = async e => {
   button.disabled = false;
 };
 
+// [judul kartu, [kunci, label, baris (0 = satu baris), contoh/default di web]]
+const GROUPS = [
+  ['Bagian atas', [['tagline','Tagline utama',2,'Less clicking. More creating.'],['hero_desc','Deskripsi singkat',3,'Small, focused plugins that remove the busywork.']]],
+  ['Gambar utama', [['hero_image']]],
+  ['Tentang & ajakan', [['about','Tentang ZenoraProject',4,'Kosong = bagian ini disembunyikan'],['cta','Ajakan plugin custom',2,'Doing the same task again and again?']]],
+  ['Checkout & footer', [['whatsapp','Nomor WhatsApp',0,'6281234567890'],['footer','Teks footer',0,'© 2026 ZenoraProject']]]
+];
+const KEYS = GROUPS.flatMap(g => g[1].map(f => f[0]));
 function renderTexts(){
-  $('textForm').innerHTML = picker('hero_image', data.settings.hero_image || '', 'Gambar utama (kosong = otomatis)') + TEXTS.map(([k,l]) => `<label for="t_${k}">${l}</label><textarea id="t_${k}" name="${k}" rows="3">${esc(data.settings[k])}</textarea>`).join('')
-    + '<button class="primary">Simpan teks</button>';
+  const field = ([k,l,rows,ph]) => {
+    const v = data.settings[k] || '';
+    if (k==='hero_image') return picker(k, v, 'Kosongkan untuk gambar otomatis');
+    return `<label for="t_${k}">${l}</label>` + (rows ? `<textarea id="t_${k}" name="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(v)}</textarea>`
+      : `<input id="t_${k}" name="${k}" value="${esc(v)}" placeholder="${esc(ph)}" ${k==='whatsapp'?'inputmode="numeric"':''}>`);
+  };
+  $('textForm').innerHTML = `<div class="preview"><small>Pratinjau halaman utama</small><div class="pv"><div><h3 id="pvTitle"></h3><p id="pvDesc"></p></div><img id="pvImg" alt=""></div></div>
+    <div class="cards">${GROUPS.map(([title,fields]) => `<fieldset><h2>${title}</h2>${fields.map(field).join('')}</fieldset>`).join('')}</div>
+    <div class="savebar"><span>Kolom kosong memakai teks bawaan.</span><button class="primary">Simpan perubahan</button></div>`;
+  preview();
 }
+function preview(){
+  const form = $('textForm').elements;
+  for (const [id,key] of [['pvTitle','tagline'],['pvDesc','hero_desc']]) {
+    const el = form.namedItem(key);
+    $(id).textContent = el.value.trim() || el.placeholder;
+  }
+  const url = form.namedItem('hero_image').value;
+  $('pvImg').src = url; $('pvImg').hidden = !url;
+}
+$('textForm').oninput = preview;
 $('textForm').onsubmit = async e => {
   e.preventDefault();
-  const rows = [...TEXTS, ['hero_image']].map(([key]) => ({key, value:e.target.elements.namedItem(key).value.trim()}));
+  const rows = KEYS.map(key => ({key, value:e.target.elements.namedItem(key).value.trim()}));
+  const wa = rows.find(r => r.key==='whatsapp');
+  wa.value = wa.value.replace(/\D/g,'').replace(/^0/,'62');
   try {
     if (!demo) await run(db.from('settings').upsert(rows));
     rows.forEach(r => data.settings[r.key] = r.value);
-    toast('Teks tersimpan');
+    renderTexts(); toast('Teks tersimpan');
   } catch (x) { toast('Gagal simpan: ' + x.message); }
 };
 
@@ -347,7 +382,7 @@ function tab(name){
 }
 function showApp(){
   $('login').hidden = true; $('app').hidden = false;
-  if (demo) { $('warn').hidden = false; $('warn').textContent = 'Mode demo: perubahan tidak disimpan. Isi CONFIG untuk menyambung ke Supabase.'; }
+  if (demo) { $('warn').hidden = false; $('warn').textContent = 'Mode demo: perubahan tidak disimpan. Isi url dan key di config.js untuk menyambung ke Supabase.'; }
   tab('produk'); load();
 }
 
