@@ -1,10 +1,11 @@
 window.addEventListener('load', () => {
   // ====== ATUR DI SINI ======
-  const SIZE   = .11;   // ukuran bola (makin kecil = makin kecil). Sebelumnya ~.20
+  const SIZE   = .11;   // ukuran bola
   const MAXR   = 90;    // batas jari-jari (px)
-  const PULL   = 1.5;   // jauh tarikan (kali jari-jari). Sebelumnya 2.6
-  const SOFT   = .06;   // kehalusan mengikuti kursor (kecil = lebih tenang)
+  const PULL   = 1.5;   // jauh tarikan (kali jari-jari)
+  const SOFT   = .06;   // kehalusan mengikuti kursor
   const ECHO   = 4;     // jumlah garis echo
+  const LAG    = 5;     // jeda echo (kecil = lebih rapat mengikuti)
   // ==========================
   const HERO  = '#hero, .hero, header.hero, main > section:first-of-type, body > section:first-of-type';
   const OLD   = '.orb, #orb, .hero-orb, [data-orb]';
@@ -37,17 +38,22 @@ window.addEventListener('load', () => {
       svg.setAttribute('aria-hidden', 'true');
       svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1';
       svg.innerHTML =
-        '<defs><filter id="zgoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">' +
+        '<defs>' +
+        '<filter id="zgoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">' +
         '<feGaussianBlur in="SourceGraphic" stdDeviation="9"/>' +
-        '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12"/></filter></defs>' +
+        '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12"/></filter>' +
+        '<radialGradient id="zgrad" cx="38%" cy="34%" r="78%">' +
+        '<stop offset="0" stop-color="#a9c4ff"/><stop offset=".4" stop-color="#3d7bff"/><stop offset="1" stop-color="#1b3fb8"/>' +
+        '</radialGradient></defs>' +
+        '<g id="zhalo" fill="' + COLOR + '" opacity=".5" style="filter:blur(30px)"></g>' +
         '<g id="zecho" fill="none" stroke="' + COLOR + '"></g>' +
-        '<g style="filter:drop-shadow(0 0 36px rgba(61,123,255,.28))">' +
-        '<g id="zblob" filter="url(#zgoo)" fill="' + COLOR + '" stroke="' + COLOR + '" stroke-linecap="round"></g></g>' +
+        '<g id="zblob" filter="url(#zgoo)" fill="url(#zgrad)" stroke="' + COLOR + '" stroke-linecap="round"></g>' +
         '<g id="zrings" fill="none" stroke="' + COLOR + '"></g>';
       hero.insertBefore(svg, hero.firstChild);
       const blob = svg.querySelector('#zblob');
       const rings = svg.querySelector('#zrings');
       const echoG = svg.querySelector('#zecho');
+      const haloG = svg.querySelector('#zhalo');
 
       // [radius relatif, posisi sepanjang tarikan, kekakuan]
       const DEF = [[1,0,0],[.55,.25,.09],[.46,.48,.07],[.40,.70,.055],[.50,1,.045]];
@@ -56,7 +62,9 @@ window.addEventListener('load', () => {
         const c = document.createElementNS(NS, 'circle');
         c.setAttribute('stroke', 'none');
         blob.appendChild(c);
-        return { c, rk: d[0], at: d[1], k: d[2], x: 0, y: 0, vx: 0, vy: 0, r: 0, init: false };
+        const hc = document.createElementNS(NS, 'circle');
+        haloG.appendChild(hc);
+        return { c, hc, rk: d[0], at: d[1], k: d[2], x: 0, y: 0, vx: 0, vy: 0, r: 0, init: false };
       });
       for (let i = 0; i < DEF.length - 1; i++) {
         const l = document.createElementNS(NS, 'line');
@@ -64,7 +72,6 @@ window.addEventListener('load', () => {
         links.push(l);
       }
 
-      // garis echo (lingkaran tipis yang tertinggal di belakang bola)
       const echoes = [];
       for (let i = 0; i < ECHO; i++) {
         const e = document.createElementNS(NS, 'circle');
@@ -92,9 +99,8 @@ window.addEventListener('load', () => {
         if (!visible || !hero.isConnected) return;
         t += .016;
         const { h, cx, cy, R } = geom();
-        const breathe = 1 + Math.sin(t * 1.1) * .025;
+        const breathe = 1 + Math.sin(t * 1.1) * .03;
 
-        // kursor dihaluskan supaya tidak agresif
         if (P.on) {
           if (!P.init) { P.sx = P.x; P.sy = P.y; P.init = true; }
           P.sx += (P.x - P.sx) * SOFT * 1.6;
@@ -134,6 +140,9 @@ window.addEventListener('load', () => {
           b.c.setAttribute('cx', b.x.toFixed(1));
           b.c.setAttribute('cy', b.y.toFixed(1));
           b.c.setAttribute('r', b.r.toFixed(1));
+          b.hc.setAttribute('cx', b.x.toFixed(1));
+          b.hc.setAttribute('cy', b.y.toFixed(1));
+          b.hc.setAttribute('r', (b.r * 1.35).toFixed(1));
         });
 
         links.forEach((l, i) => {
@@ -143,18 +152,20 @@ window.addEventListener('load', () => {
           l.setAttribute('stroke-width', (Math.min(a.r, c.r) * 1.5).toFixed(1));
         });
 
-        // echo: lingkaran tipis mengikuti bola utama dengan jeda makin panjang
-        hist.push({ x: B[0].x, y: B[0].y });
-        if (hist.length > 120) hist.shift();
+        // echo: mengikuti seluruh badan bola (titik tengah semua bola), jeda rapat
+        let mx = 0, my = 0;
+        B.forEach(b => { mx += b.x; my += b.y; });
+        hist.push({ x: mx / B.length, y: my / B.length });
+        if (hist.length > 90) hist.shift();
         echoes.forEach((e, i) => {
-          const lag = Math.min(hist.length - 1, Math.round((i + 1) * 9));
+          const lag = Math.min(hist.length - 1, Math.round((i + 1) * LAG));
           const p = hist[hist.length - 1 - lag];
-          const rr = B[0].r * (1.22 + i * .26) + Math.sin(t * 1.4 - i * .8) * 2;
+          const rr = B[0].r * (1.3 + i * .3) + Math.sin(t * 1.3 - i * .8) * 2;
           e.setAttribute('cx', p.x.toFixed(1));
           e.setAttribute('cy', p.y.toFixed(1));
           e.setAttribute('r', rr.toFixed(1));
           e.setAttribute('stroke-width', '1');
-          e.setAttribute('stroke-opacity', (.30 - i * (.26 / ECHO)).toFixed(3));
+          e.setAttribute('stroke-opacity', (.32 - i * (.28 / ECHO)).toFixed(3));
         });
 
         for (let i = waves.length - 1; i >= 0; i--) {
@@ -195,7 +206,7 @@ window.addEventListener('load', () => {
       document.addEventListener('mouseleave', () => { P.on = false; });
 
       new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
-      console.log('warp v7 aktif');
+      console.log('warp v7b aktif');
       frame();
     } catch (err) {
       console.warn('warp error:', err);
