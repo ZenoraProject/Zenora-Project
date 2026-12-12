@@ -105,23 +105,29 @@ dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;bor
 @keyframes spin{to{transform:rotate(360deg)}}
 /* Foto di hero: diam, tanpa efek mengikuti kursor */
 .react.frame img{aspect-ratio:1}
+
+/* Bola: blob biru polos dengan cincin tipis */
 .orb{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
 .orb i,.orb .warp,.orb .pop{position:absolute;pointer-events:none}
 .orb i{border-radius:50%}
 .orb .warp,.orb .pop{inset:0;display:grid;place-items:center}
-.orb .glow{width:80%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff40,#3d7bff00 66%);translate:calc(var(--x,0)*60px) calc(var(--y,0)*60px);animation:breathe 7s ease-in-out infinite}
+.orb .glow{width:92%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff30,#3d7bff00 68%);translate:calc(var(--x,0)*60px) calc(var(--y,0)*60px);animation:breathe 7s ease-in-out infinite}
 .orb .warp{translate:calc(var(--x,0)*46px) calc(var(--y,0)*46px);rotate:var(--ang,0rad);scale:var(--sx,1) var(--sy,1)}
-.orb .blob{width:32%;aspect-ratio:1;background:radial-gradient(circle at 35% 30%,#c4d4ff,#3d7bff 48%,#1c3c9e);box-shadow:0 0 70px #3d7bff55;animation:morph 9s ease-in-out infinite,pulse 3.6s ease-in-out infinite}
-.orb .ring{width:32%;aspect-ratio:1;border:1px solid #3d7bff;opacity:0;animation:ripple 7s ease-out infinite}
-.orb .ring+.ring{animation-delay:3.5s}
+.orb .blob{width:54%;aspect-ratio:1;background:#3d7bff;box-shadow:0 0 90px #3d7bff40;animation:morph 9s ease-in-out infinite}
+.orb .ring{aspect-ratio:1;border:1px solid #3d7bff;animation:swell 7s ease-in-out infinite}
+.orb .ring:nth-child(1){width:64%;opacity:.5}
+.orb .ring:nth-child(2){width:73%;opacity:.4;animation-delay:-1s}
+.orb .ring:nth-child(3){width:82%;opacity:.3;animation-delay:-2s}
+.orb .ring:nth-child(4){width:90%;opacity:.2;animation-delay:-3s}
+.orb .ring:nth-child(5){width:98%;opacity:.12;animation-delay:-4s}
 .orb .pop.jelly{animation:jelly .9s ease-out}
 .orb .drop{width:0;height:0;border:1.5px solid #9db8ff;opacity:0;translate:-50% -50%;box-shadow:0 0 22px #3d7bff66,inset 0 0 16px #3d7bff44;animation:drop 1.6s cubic-bezier(.15,.6,.3,1) forwards}
 @keyframes breathe{50%{scale:1.1}}
-@keyframes pulse{50%{scale:1.08}}
+@keyframes swell{50%{scale:1.04}}
 @keyframes morph{0%,100%{border-radius:50%}33%{border-radius:56% 44% 48% 52%/48% 54% 46% 52%}66%{border-radius:46% 54% 56% 44%/54% 46% 52% 48%}}
-@keyframes ripple{0%{scale:1;opacity:.35}100%{scale:2.1;opacity:0}}
 @keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.88,1.1)}48%{transform:scale(1.09,.93)}72%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
 @keyframes drop{0%{width:0;height:0;opacity:.9}100%{width:300px;height:300px;opacity:0}}
+
 .gallery{min-width:0}
 .thumbs{display:flex;gap:10px;overflow-x:auto;padding-top:12px}
 .thumbs button{flex:0 0 92px;border:2px solid transparent;border-radius:14px;overflow:hidden;opacity:.55}
