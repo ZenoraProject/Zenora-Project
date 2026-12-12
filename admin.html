@@ -42,6 +42,8 @@ section{margin-top:28px;animation:up .4s ease both}
 .item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
 .item div{flex:1;min-width:180px;overflow-wrap:anywhere}.item small{display:block;color:var(--mute)}
 .item button:disabled{opacity:.25;cursor:default}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pick img{width:120px;height:90px;object-fit:cover;border-radius:10px}
+.pick .filebtn{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text)}
 .box{max-width:640px}.box .primary{margin-top:20px}
 .badge{font-size:11px;color:var(--mute);font-weight:400}
 .note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;overflow-wrap:anywhere}
@@ -120,25 +122,22 @@ textarea{resize:vertical}
 <div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
 <script>
-// ===== ISI BAGIAN INI (salin dari admin.html lama) =====
-const CONFIG = {
-  url: '',          // https://xxxx.supabase.co
-  key: ''           // anon / publishable key. JANGAN service_role
-};
-// Kosongkan url & key = mode demo (data tidak disimpan)
-
+// URL dan key diisi di config.js
+const CONFIG = window.ZENORA || {};
 const $ = id => document.getElementById(id);
 const demo = !CONFIG.url || !CONFIG.key;
 const db = !demo && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
 const TEXTS = [
+  ['whatsapp','Nomor WhatsApp untuk checkout (62...)'],
   ['tagline','Tagline utama'], ['hero_desc','Deskripsi di bawah tagline'],
   ['about','Tentang ZenoraProject'], ['cta','Ajakan plugin custom'], ['footer','Teks footer']
 ];
-const LABEL = {name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
+const LABEL = {image:'Foto plugin',name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
 const FIELDS = {
-  products:['name','category','price','description','features','version','compatibility','active'],
+  products:['image','name','category','price','description','features','version','compatibility','active'],
   categories:['name','description'],
   contacts:['label','url']
 };
@@ -215,13 +214,42 @@ function render(){
   $('conRows').innerHTML = contacts.map((c,i) => row('contacts',c,i,contacts.length,c.label,c.url,true)).join('') || '<p class="sub">Belum ada kontak.</p>';
 }
 
+// Kecilkan foto lalu unggah; di mode demo disimpan sementara
+async function upload(file){
+  const bmp = await createImageBitmap(file), k = Math.min(1, 1400 / Math.max(bmp.width,bmp.height));
+  const c = document.createElement('canvas'); c.width = bmp.width*k; c.height = bmp.height*k;
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  if (demo) return c.toDataURL('image/webp',.85);
+  const blob = await new Promise(r => c.toBlob(r,'image/webp',.85));
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2,8)}.webp`;
+  const {error} = await db.storage.from('images').upload(path, blob, {contentType:blob.type});
+  if (error) throw error;
+  return db.storage.from('images').getPublicUrl(path).data.publicUrl;
+}
+const picker = (name, url, label) => `<label>${label}</label><div class="pick"><input type="hidden" name="${name}" value="${esc(url)}">
+  <img src="${esc(url)}" alt="" ${url?'':'hidden'}><label class="filebtn">Pilih foto<input type="file" accept="image/*" hidden></label>
+  <button type="button" data-clear ${url?'':'hidden'}>Hapus foto</button></div>`;
+function setPic(box, url){
+  box.querySelector('[type=hidden]').value = url;
+  const i = box.querySelector('img'); i.src = url; i.hidden = !url;
+  box.querySelector('[data-clear]').hidden = !url;
+}
+document.onchange = async e => {
+  if (e.target.type !== 'file' || !e.target.files[0]) return;
+  const box = e.target.closest('.pick'), button = box.closest('form').querySelector('.primary');
+  button.disabled = true; toast('Mengunggah foto...');
+  try { setPic(box, await upload(e.target.files[0])); toast('Foto siap, tekan Simpan'); }
+  catch (x) { toast('Gagal unggah: ' + x.message); }
+  button.disabled = false;
+};
+
 function renderTexts(){
-  $('textForm').innerHTML = TEXTS.map(([k,l]) => `<label for="t_${k}">${l}</label><textarea id="t_${k}" name="${k}" rows="3">${esc(data.settings[k])}</textarea>`).join('')
+  $('textForm').innerHTML = picker('hero_image', data.settings.hero_image || '', 'Gambar utama (kosong = otomatis)') + TEXTS.map(([k,l]) => `<label for="t_${k}">${l}</label><textarea id="t_${k}" name="${k}" rows="3">${esc(data.settings[k])}</textarea>`).join('')
     + '<button class="primary">Simpan teks</button>';
 }
 $('textForm').onsubmit = async e => {
   e.preventDefault();
-  const rows = TEXTS.map(([key]) => ({key, value:e.target.elements.namedItem(key).value.trim()}));
+  const rows = [...TEXTS, ['hero_image']].map(([key]) => ({key, value:e.target.elements.namedItem(key).value.trim()}));
   try {
     if (!demo) await run(db.from('settings').upsert(rows));
     rows.forEach(r => data.settings[r.key] = r.value);
@@ -237,6 +265,7 @@ function openPanel(t, item, category){
     let v = item ? item[f] : (f==='category' ? category : f==='active' ? true : '');
     if (Array.isArray(v)) v = v.join('\n');
     if (f==='active') return box(`<label class="check"><input type="checkbox" name="${f}" ${v!==false?'checked':''}> ${LABEL[f]}</label>`);
+    if (f==='image') return box(picker(f, v || '', LABEL[f]));
     const head = `<label for="f_${f}">${LABEL[f]}</label>`;
     if (f==='category') return box(head + `<select id="f_${f}" name="${f}" required><option value="">Pilih...</option>${catNames().map(c => `<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`);
     if (f==='description' || f==='features') return box(head + `<textarea id="f_${f}" name="${f}" rows="3">${esc(v)}</textarea>`);
@@ -342,6 +371,7 @@ document.onclick = e => {
   if (b = el('[data-tab]')) tab(b.dataset.tab);
   else if (b = el('[data-c]')) { filter = b.dataset.c; render(); }
   else if (b = el('[data-new]')) openPanel('products', null, b.dataset.new);
+  else if (b = el('[data-clear]')) setPic(b.closest('.pick'), '');
   else if (b = el('[data-new-row]')) openPanel(b.dataset.newRow, null);
   else if (b = el('.card[data-id]')) {
     const p = data.products.find(p => String(p.id) === b.dataset.id);
