@@ -86,30 +86,37 @@ function render(){
 // Kecilkan foto lalu unggah; di mode demo disimpan sementara
 // Daftar foto / video, disimpan sebagai satu link per baris
 const toList = v => String(v || '').split('\n').map(s => s.trim()).filter(Boolean);
-const videoName = u => /youtu/i.test(u) ? 'YouTube' : /vimeo/i.test(u) ? 'Vimeo' : /^data:video|\.(mp4|webm|mov)(\?|$)/i.test(u) ? 'File video' : 'Link';
 function mediaItems(kind, list){
-  return list.map((u,i) => kind === 'images'
-    ? `<figure><img src="${esc(u)}" alt=""><div>${i ? `<button type="button" data-left="${i}" aria-label="Geser ke depan">←</button>` : '<span>Sampul</span>'}<button type="button" data-drop="${i}" aria-label="Hapus">✕</button></div></figure>`
-    : `<div class="vid"><b>${videoName(u)}</b><span>${esc(u.startsWith('data:') ? 'file uji coba' : u)}</span><button type="button" data-drop="${i}" aria-label="Hapus">✕</button></div>`).join('');
+  return list.map((u,i) => `<figure><img src="${esc(u)}" alt=""><div>${i ? `<button type="button" data-left="${i}" aria-label="Geser ke depan">←</button>` : '<span>Sampul</span>'}<button type="button" data-drop="${i}" aria-label="Hapus">✕</button></div></figure>`).join('');
+}
+// Format satu video per baris: "Judul | link" atau cukup "link"
+const parseVideo = line => { const i = line.lastIndexOf(' | '); return i < 0 ? ['', line] : [line.slice(0,i), line.slice(i+3)]; };
+const videoRow = ([title, url] = ['','']) => `<div class="vrow"><div class="vtop"><b></b><button type="button" data-vdel aria-label="Hapus video">✕</button></div>
+  <input data-vtitle value="${esc(title)}" placeholder="Judul (boleh kosong)" aria-label="Judul video">
+  <div class="vlink"><input data-vurl value="${esc(url)}" placeholder="Tempel link YouTube / video" aria-label="Link video">
+  <label class="filebtn">Unggah MP4<input type="file" data-media accept="video/mp4,video/webm,video/quicktime" hidden></label></div></div>`;
+function readVideos(box){
+  return [...box.querySelectorAll('.vrow')].map(r => {
+    let url = r.querySelector('[data-vurl]').value.trim();
+    if (!url) return '';
+    if (!/^(https?|blob|data):/i.test(url)) url = 'https://' + url;
+    const title = r.querySelector('[data-vtitle]').value.trim().replace(/\|/g,'-');
+    return title ? `${title} | ${url}` : url;
+  }).filter(Boolean).join('\n');
 }
 function media(name, value){
-  const photo = name === 'images', list = toList(value);
-  return `<label>${LABEL[name]}</label><div class="media ${photo?'photos':''}" data-kind="${name}">
+  const list = toList(value);
+  if (name !== 'images') return `<label>${LABEL[name]}</label><div class="media videos" data-kind="${name}">
+    <div class="items">${(list.length ? list.map(parseVideo) : [undefined]).map(videoRow).join('')}</div>
+    <button type="button" class="addrow" data-vadd>+ Tambah video ${name==='demo_videos'?'demo':'tutorial'}</button></div>`;
+  return `<label>${LABEL[name]}</label><div class="media photos" data-kind="${name}">
     <textarea name="${name}" hidden>${esc(list.join('\n'))}</textarea><div class="items">${mediaItems(name, list)}</div>
-    <div class="add">${photo ? '' : '<input type="url" data-link-input placeholder="Tempel link YouTube / video"><button type="button" data-addlink>Tambah</button>'}
-    <label class="filebtn">${photo ? '+ Tambah foto' : 'Unggah MP4'}<input type="file" data-media ${photo?'accept="image/*" multiple':'accept="video/mp4,video/webm,video/quicktime" multiple'} hidden></label></div></div>`;
+    <div class="add"><label class="filebtn">+ Tambah foto<input type="file" data-media accept="image/*" multiple hidden></label></div></div>`;
 }
 const mediaList = box => toList(box.querySelector('textarea').value);
 function setMedia(box, list){
   box.querySelector('textarea').value = list.join('\n');
   box.querySelector('.items').innerHTML = mediaItems(box.dataset.kind, list);
-}
-function addLink(box){
-  const input = box.querySelector('[data-link-input]');
-  let url = input?.value.trim();
-  if (!url) return;
-  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-  setMedia(box, [...mediaList(box), url]); input.value = '';
 }
 async function uploadVideo(file){
   if (file.size > 50 * 1024 * 1024) throw new Error(`${file.name} lebih dari 50 MB, pakai link YouTube saja`);
@@ -121,14 +128,15 @@ async function uploadVideo(file){
   return db.storage.from('images').getPublicUrl(path).data.publicUrl;
 }
 async function addFiles(input){
-  const box = input.closest('.media'), button = box.closest('form').querySelector('.primary');
+  const box = input.closest('.media'), row = input.closest('.vrow'), button = box.closest('form').querySelector('.primary');
   const files = [...input.files]; input.value = '';
   button.disabled = true;
   for (const [n,file] of files.entries()) {
     toast(`Mengunggah ${n+1} dari ${files.length}...`);
     try {
-      const url = box.dataset.kind === 'images' ? await upload(file) : await uploadVideo(file);
-      setMedia(box, [...mediaList(box), url]); toast('Sudah diunggah, tekan Simpan');
+      if (row) row.querySelector('[data-vurl]').value = await uploadVideo(file);
+      else setMedia(box, [...mediaList(box), await upload(file)]);
+      toast('Sudah diunggah, tekan Simpan');
     } catch (x) { toast('Gagal unggah: ' + x.message); }
   }
   button.disabled = false;
@@ -152,7 +160,6 @@ function setPic(box, url){
   box.querySelector('[type=hidden]').value = url;
   const i = box.querySelector('img'); i.src = url; i.hidden = !url;
   box.querySelector('[data-clear]').hidden = !url;
-  if (box.closest('#textForm')) preview();
 }
 document.onchange = async e => {
   if (e.target.type !== 'file' || !e.target.files[0]) return;
@@ -164,36 +171,33 @@ document.onchange = async e => {
   button.disabled = false;
 };
 
-// [judul kartu, [kunci, label, baris (0 = satu baris), contoh/default di web]]
-const GROUPS = [
-  ['Bagian atas', [['tagline','Tagline utama',2,'Less clicking. More creating.'],['hero_desc','Deskripsi singkat',3,'Small, focused plugins that remove the busywork.']]],
-  ['Gambar utama', [['hero_image']]],
-  ['Tentang & ajakan', [['about','Tentang ZenoraProject',4,'Kosong = bagian ini disembunyikan'],['cta','Ajakan plugin custom',2,'Doing the same task again and again?']]],
-  ['Checkout & footer', [['whatsapp','Nomor WhatsApp',0,'6281234567890'],['footer','Teks footer',0,'© 2026 ZenoraProject']]]
-];
-const KEYS = GROUPS.flatMap(g => g[1].map(f => f[0]));
+const KEYS = ['tagline','hero_desc','hero_image','about','cta','footer','whatsapp'];
 function renderTexts(){
-  const field = ([k,l,rows,ph]) => {
-    const v = data.settings[k] || '';
-    if (k==='hero_image') return picker(k, v, 'Kosongkan untuk gambar otomatis');
-    return `<label for="t_${k}">${l}</label>` + (rows ? `<textarea id="t_${k}" name="${k}" rows="${rows}" placeholder="${esc(ph)}">${esc(v)}</textarea>`
-      : `<input id="t_${k}" name="${k}" value="${esc(v)}" placeholder="${esc(ph)}" ${k==='whatsapp'?'inputmode="numeric"':''}>`);
-  };
-  $('textForm').innerHTML = `<div class="preview"><small>Pratinjau halaman utama</small><div class="pv"><div><h3 id="pvTitle"></h3><p id="pvDesc"></p></div><img id="pvImg" alt=""></div></div>
-    <div class="cards">${GROUPS.map(([title,fields]) => `<fieldset><h2>${title}</h2>${fields.map(field).join('')}</fieldset>`).join('')}</div>
-    <div class="savebar"><span>Kolom kosong memakai teks bawaan.</span><button class="primary">Simpan perubahan</button></div>`;
-  preview();
+  const t = k => esc(data.settings[k] || '');
+  const area = (k, cls, ph, label) => `<textarea class="edit ${cls}" name="${k}" rows="1" placeholder="${esc(ph)}" aria-label="${label}">${t(k)}</textarea>`;
+  const line = (k, cls, ph, label) => `<input class="edit ${cls}" name="${k}" value="${t(k)}" placeholder="${esc(ph)}" aria-label="${label}">`;
+  const hero = data.settings.hero_image || '';
+  $('textForm').innerHTML = `<div class="site">
+    <div class="s-nav"><b class="logo">ZENORA<b>.</b></b><span>Home &nbsp; Plugins &nbsp; FAQ &nbsp; Contact</span></div>
+    <div class="s-hero"><div><small>CINEMA 4D PLUGINS</small>
+      ${area('tagline','big','Less clicking. More creating.','Tagline utama')}
+      ${area('hero_desc','dim','Small, focused plugins that remove the busywork from your 3D and motion projects.','Deskripsi di bawah tagline')}
+      <span class="s-btn">Browse plugins</span></div>
+      <div class="pick s-img"><input type="hidden" name="hero_image" value="${esc(hero)}"><div class="auto">Gambar otomatis</div><img src="${esc(hero)}" alt="" ${hero?'':'hidden'}>
+        <div class="s-tools"><label class="filebtn">Ganti gambar<input type="file" accept="image/*" hidden></label><button type="button" data-clear ${hero?'':'hidden'}>Hapus</button></div></div></div>
+    <div class="s-block"><h3>About</h3>${area('about','dim','Tulis tentang ZenoraProject (kosong = bagian ini tidak tampil)','Tentang')}</div>
+    <div class="s-cta">${area('cta','mid','Doing the same task again and again? Let us build a tool for it.','Ajakan plugin custom')}<span class="s-btn white">Request a plugin</span></div>
+    <div class="s-foot">${line('footer','','© 2026 ZenoraProject','Teks footer')}</div></div>
+    <div class="s-wa"><label for="wa">Nomor WhatsApp untuk checkout</label><input id="wa" name="whatsapp" value="${t('whatsapp')}" placeholder="6281234567890" inputmode="numeric"></div>
+    <div class="savebar"><span>Klik tulisan di atas untuk mengubahnya.</span><button class="primary">Simpan perubahan</button></div>`;
+  grow();
 }
-function preview(){
-  const form = $('textForm').elements;
-  for (const [id,key] of [['pvTitle','tagline'],['pvDesc','hero_desc']]) {
-    const el = form.namedItem(key);
-    $(id).textContent = el.value.trim() || el.placeholder;
-  }
-  const url = form.namedItem('hero_image').value;
-  $('pvImg').src = url; $('pvImg').hidden = !url;
+// tinggi kotak teks mengikuti isinya
+function grow(){
+  for (const a of $('textForm').querySelectorAll('textarea')) { a.style.height = 'auto'; if (a.scrollHeight) a.style.height = a.scrollHeight + 2 + 'px'; }
 }
-$('textForm').oninput = preview;
+$('textForm').oninput = grow;
+addEventListener('resize', grow);
 $('textForm').onsubmit = async e => {
   e.preventDefault();
   const rows = KEYS.map(key => ({key, value:e.target.elements.namedItem(key).value.trim()}));
@@ -208,7 +212,7 @@ $('textForm').onsubmit = async e => {
 
 function openPanel(t, item, category){
   table = t; editing = item;
-  const fields = FIELDS[t].filter(f => !item || f in item);
+  const fields = FIELDS[t].filter(f => !item || f in item || ['images','demo_videos','tutorial_videos'].includes(f));
   if (t==='products' && item && !('images' in item)) toast('Jalankan update.sql dulu supaya foto & video muncul');
   $('panel').innerHTML = `<h2>${item?'Edit':'Tambah'} ${WHAT[t]}</h2><div class="fields">` + fields.map(f => {
     const box = html => `<div class="f${['category','price','version','compatibility'].includes(f)?' half':''}">${html}</div>`;
@@ -230,11 +234,12 @@ function closePanel(){ $('panel').hidden = $('shade').hidden = true; }
 $('panel').onsubmit = async e => {
   e.preventDefault();
   const form = e.target.elements, row = {}, list = data[table];
-  document.querySelectorAll('#panel .media').forEach(addLink);
   for (const f of FIELDS[table]) {
-    const el = form.namedItem(f);
-    if (!el) continue;
-    let v = f==='active' ? el.checked : el.value.trim();
+    const el = form.namedItem(f), videos = $('panel').querySelector(`.videos[data-kind="${f}"]`);
+    if (!el && !videos) continue;
+    let v = videos ? readVideos(videos) : f==='active' ? el.checked : el.value.trim();
+    // kolom media belum ada di database dan tidak diisi: lewati
+    if (['images','demo_videos','tutorial_videos'].includes(f) && !v && editing && !(f in editing)) continue;
     if (f==='price') v = v==='' ? null : Number(v);
     if (f==='features' && list.some(p => Array.isArray(p.features))) v = v.split('\n').map(s=>s.trim()).filter(Boolean);
     row[f] = v;
@@ -263,7 +268,7 @@ $('panel').onsubmit = async e => {
       else if (data.products.some(p => p.category===old)) await run(db.from('products').update({category:row.name}).eq('category',old));
     }
     closePanel(); toast('Tersimpan');
-  } catch (x) { toast('Gagal simpan: ' + x.message); $('save').disabled = false; }
+  } catch (x) { toast('Gagal simpan: ' + x.message + (/images|_videos/.test(x.message) ? ' (jalankan update.sql)' : '')); $('save').disabled = false; return; }
   demo ? render() : load();
 };
 
@@ -293,6 +298,7 @@ async function move(t, item, step){
 }
 
 function tab(name){
+  requestAnimationFrame(() => grow());
   for (const b of document.querySelectorAll('[data-tab]')) {
     const on = b.dataset.tab === name;
     b.classList.toggle('on',on); $('view-'+b.dataset.tab).hidden = !on;
@@ -319,7 +325,7 @@ $('search').oninput = render;
 $('shade').onclick = closePanel;
 document.onkeydown = e => {
   if (e.key === 'Escape') closePanel();
-  if (e.key === 'Enter' && e.target.matches('[data-link-input]')) { e.preventDefault(); addLink(e.target.closest('.media')); }
+  if (e.key === 'Enter' && e.target.matches('[data-vtitle],[data-vurl]')) e.preventDefault();
 };
 document.onclick = e => {
   const el = s => e.target.closest(s);
@@ -327,7 +333,8 @@ document.onclick = e => {
   if (b = el('[data-tab]')) tab(b.dataset.tab);
   else if (b = el('[data-c]')) { filter = b.dataset.c; render(); }
   else if (b = el('[data-new]')) openPanel('products', null, b.dataset.new);
-  else if (b = el('[data-addlink]')) addLink(b.closest('.media'));
+  else if (b = el('[data-vadd]')) { const items = b.closest('.media').querySelector('.items'); items.insertAdjacentHTML('beforeend', videoRow()); items.lastElementChild.querySelector('[data-vurl]').focus(); }
+  else if (b = el('[data-vdel]')) b.closest('.vrow').remove();
   else if (b = el('[data-drop]')) { const m = b.closest('.media'); setMedia(m, mediaList(m).filter((_,i) => i !== +b.dataset.drop)); }
   else if (b = el('[data-left]')) { const m = b.closest('.media'), l = mediaList(m), i = +b.dataset.left; [l[i-1],l[i]] = [l[i],l[i-1]]; setMedia(m, l); }
   else if (b = el('[data-clear]')) setPic(b.closest('.pick'), '');

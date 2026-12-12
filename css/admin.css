@@ -36,12 +36,6 @@ section{margin-top:28px;animation:up .4s ease both}
 .item button:disabled{opacity:.25;cursor:default}
 .pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pick img{width:100%;height:170px;object-fit:cover;border-radius:10px}
 .pick .filebtn{text-transform:none;letter-spacing:0;font-size:14px;margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text)}
-.preview{border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:16px;background:radial-gradient(circle at 85% 40%,#3d7bff40,transparent 55%),var(--card)}
-.preview small{color:var(--mute);text-transform:uppercase;letter-spacing:.14em;font-size:11px}
-.pv{display:flex;gap:20px;align-items:center;justify-content:space-between;margin-top:14px;min-height:120px;overflow-wrap:anywhere}.pv>div{min-width:0}
-.pv h3{font-size:clamp(24px,4vw,40px);letter-spacing:-.04em;line-height:1.05}.pv p{color:var(--mute);margin-top:10px;max-width:420px}
-.pv img{width:160px;height:120px;object-fit:cover;border-radius:14px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 fieldset{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px 22px;min-width:0}
 fieldset h2{font-size:17px;letter-spacing:-.02em}
 .savebar{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 12px 12px 22px;border:1px solid var(--line);border-radius:99px;background:#0e0f12f2;color:var(--mute)}
@@ -73,3 +67,31 @@ textarea{resize:vertical}
 .vid span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:12px}
 .media .add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.media .add input[type=url]{flex:1;min-width:180px}
 .media .filebtn{margin:0;cursor:pointer;border:1px solid var(--line);border-radius:99px;padding:8px 16px;color:var(--text);text-transform:none;letter-spacing:0;font-size:14px}
+
+.vrow{border:1px solid var(--line);border-radius:14px;padding:10px 12px 12px;display:grid;gap:8px}
+.videos .items{counter-reset:v;margin-bottom:8px}
+.vrow b{counter-increment:v;font-size:12px;color:var(--mute)}.vrow b::before{content:"Video " counter(v)}
+.vtop{display:flex;justify-content:space-between;align-items:center}.vtop button{padding:2px 10px}
+.vlink{display:flex;gap:8px;flex-wrap:wrap}.vlink input{flex:1;min-width:180px}
+.media .addrow{width:100%;border-style:dashed}
+#textForm{max-width:920px;margin:auto}
+.site{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--bg)}
+.s-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12px}.s-nav .logo{font-size:15px;color:var(--text)}
+.s-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:center;padding:32px 24px}
+.s-hero small{color:var(--mute);letter-spacing:.16em;font-size:10px}
+.site .edit{display:block;width:100%;background:none;border:1px dashed #3d7bff55;border-radius:10px;padding:6px 8px;margin:8px 0;resize:none;overflow:hidden}
+.site .edit:hover{border-color:var(--blue)}.site .edit:focus{border:1px solid var(--blue);background:#3d7bff14}
+.site .edit::placeholder{color:inherit;opacity:.75}
+.site .big{font-size:clamp(28px,4.5vw,46px);font-weight:800;letter-spacing:-.045em;line-height:1.05}
+.site .mid{font-size:21px;font-weight:700;letter-spacing:-.02em;line-height:1.25}.site .dim{color:var(--mute)}
+.s-btn{display:inline-block;background:var(--blue);color:#fff;border-radius:99px;padding:7px 16px;font-size:12px;font-weight:600;margin-top:6px}.s-btn.white{background:#fff;color:#000}
+.s-img{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;place-items:center}
+.s-img .auto{color:var(--mute);font-size:12px}
+.s-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.s-tools{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.s-tools button,.s-tools .filebtn{background:#000c}
+.s-block{padding:0 24px 24px}
+.s-cta{margin:0 24px 24px;padding:20px;border-radius:18px;background:linear-gradient(130deg,#3d7bff,#1b3a9c)}.s-cta .edit{border-color:#fff7}
+.s-foot{border-top:1px solid var(--line);padding:6px 16px;color:var(--mute)}
+.s-wa{margin-top:8px}
+@media(max-width:700px){.s-hero{grid-template-columns:1fr}}

@@ -30,13 +30,12 @@ const pslug = p => { const s = slug(p.name); return !s || products.some(x => x !
 const cslug = c => slug(c.name) || 'c' + c.id;
 const count = c => products.filter(p => p.category === c.name).length;
 
-// Gambar utama: tiap cincin punya kedalaman berbeda, titik mengejar kursor
+// Gambar utama: cincin tipis, bergeser sangat halus mengikuti kursor
 function heroArt() {
   const move = n => `style="translate:calc(var(--x,0)*${n}px) calc(var(--y,0)*${n}px)"`;
   let rings = '';
-  for (let i = 0; i < 14; i++) rings += `<g ${move((14-i)*7)}><g class="spin"><ellipse cx="400" cy="300" rx="190" ry="${14+i*14}" stroke="hsl(225,100%,${72-i}%)" stroke-opacity="${(1-i/17).toFixed(2)}"/></g></g>`;
-  return `<svg viewBox="100 0 600 600" role="img" aria-label="Abstract rings"><defs><radialGradient id="glow"><stop offset="0" stop-color="#2450ff" stop-opacity=".75"/><stop offset="1" stop-color="#050506" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="400" cy="300" r="320" fill="url(#glow)" ${move(90)}/><g fill="none" stroke-width="1.6">${rings}</g><circle cx="400" cy="300" r="30" fill="#fff" ${move(170)}/></svg>`;
+  for (let i = 0; i < 9; i++) rings += `<g ${move((9-i)*1.6)}><g class="spin"><ellipse cx="400" cy="300" rx="190" ry="${20+i*21}" stroke="#3d7bff" stroke-opacity="${(.8-i*.075).toFixed(2)}"/></g></g>`;
+  return `<svg viewBox="100 0 600 600" role="img" aria-label="Abstract rings"><g fill="none" stroke-width="1">${rings}</g><circle cx="400" cy="300" r="9" fill="#fff" ${move(22)}/></svg>`;
 }
 
 const card = p => `<a class="card" href="/plugin/${esc(pslug(p))}" data-link><div class="pic"><img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy"></div>
@@ -49,7 +48,7 @@ const home = () => `<section class="hero"><div><p class="mono">Cinema 4D plugins
   <h1>${esc(text.tagline || 'Less clicking. More creating.')}</h1>
   <p class="mute">${esc(text.hero_desc || 'Small, focused plugins that remove the busywork from your 3D and motion projects.')}</p>
   <div class="row"><a class="btn blue" href="/plugins" data-link>Browse plugins</a><a class="btn" href="/contact" data-link>Contact us</a></div></div>
-  <div class="frame react">${text.hero_image ? `<img src="${esc(text.hero_image)}" alt=""><i class="dot"></i>` : heroArt()}</div></section>
+  <div class="react${text.hero_image ? ' frame' : ''}">${text.hero_image ? `<img src="${esc(text.hero_image)}" alt="">` : heroArt()}</div></section>
   ${categories.length ? `<div class="head"><h2>Categories</h2></div><div class="cats">${categories.map(c => `<a href="/plugins/${esc(cslug(c))}" data-link><b>${esc(c.name)}</b><span class="mono">${count(c)} plugins</span></a>`).join('')}</div>` : ''}
   <div class="head"><h2>Latest plugins</h2><a class="btn" href="/plugins" data-link>See all</a></div>
   <div class="grid">${products.slice(-3).reverse().map(card).join('') || '<p class="mute">Plugins are coming soon.</p>'}</div>
@@ -79,7 +78,10 @@ function video(url) {
   return `<a class="video link" href="${esc(url)}" target="_blank" rel="noopener">Watch video ↗</a>`;
 }
 function videos(title, value) {
-  const list = lines(value).map(video).filter(Boolean);
+  const list = lines(value).map(line => {
+    const i = line.lastIndexOf(' | '), name = i < 0 ? '' : line.slice(0,i), player = video(i < 0 ? line : line.slice(i+3));
+    return player && `<figure>${player}${name ? `<figcaption>${esc(name)}</figcaption>` : ''}</figure>`;
+  }).filter(Boolean);
   return list.length ? `<div class="head"><h2>${title}</h2></div><div class="videos">${list.join('')}</div>` : '';
 }
 function product(p) {
@@ -110,11 +112,9 @@ function handle(url) {
     return part ? '@' + part.replace(/^@/,'') : u.hostname.replace(/^www\./,'');
   } catch (e) { return ''; }
 }
-const contact = () => `<section class="page contact"><div class="intro"><p class="mono">Contact</p><h1>Let's talk.</h1>
-  <p class="mute">Questions about a plugin, an order, or an idea for a custom tool. Pick the channel you like.</p></div>
-  <div class="cards">${links().map((c,i) => `<a class="contact-card" ${ext(c)} style="animation-delay:${i*70}ms">
-    <span class="badge">${esc([...c.label.trim()][0] || '•')}</span><span class="arrow">↗</span>
-    <b>${esc(c.label)}</b><span class="mute">${esc(handle(c.url))}</span></a>`).join('') || '<p class="mute">Contact details are coming soon.</p>'}</div></section>`;
+const contact = () => `<section class="page contact"><h1>Contact</h1>
+  <p class="mute">Orders, questions, or custom work.</p>
+  <ul>${links().map(c => `<li><a ${ext(c)}><span>${esc(c.label)}</span><span class="mute">${esc(handle(c.url))}</span><i>↗</i></a></li>`).join('') || '<li class="mute">Contact details are coming soon.</li>'}</ul></section>`;
 
 function render() {
   const [a,b] = path.split('/').filter(Boolean);
@@ -214,7 +214,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let running = false;
 function follow() {
   const frame = $('.react');
-  now.x += (aim.x - now.x) * .08; now.y += (aim.y - now.y) * .08;
+  now.x += (aim.x - now.x) * .04; now.y += (aim.y - now.y) * .04;
   if (frame) { frame.style.setProperty('--x', now.x.toFixed(3)); frame.style.setProperty('--y', now.y.toFixed(3)); }
   running = !!frame && Math.abs(aim.x-now.x) + Math.abs(aim.y-now.y) > .002;
   if (running) requestAnimationFrame(follow);
@@ -222,12 +222,12 @@ function follow() {
 function track(x, y) {
   const frame = $('.react');
   if (!frame || calm.matches) return;
-  const r = frame.getBoundingClientRect(), clamp = v => Math.max(-1, Math.min(1, v));
-  aim.x = x === null ? 0 : clamp((x - r.left - r.width/2) / (r.width*.8));
-  aim.y = y === null ? 0 : clamp((y - r.top - r.height/2) / (r.height*.8));
+  const r = frame.closest('.hero').getBoundingClientRect(), inside = x !== null && y >= r.top && y <= r.bottom;
+  aim.x = inside ? (x - r.left) / r.width * 2 - 1 : 0;
+  aim.y = inside ? (y - r.top) / r.height * 2 - 1 : 0;
   if (!running) { running = true; requestAnimationFrame(follow); }
 }
-addEventListener('pointermove', e => track(e.clientX, e.clientY));
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') track(e.clientX, e.clientY); });
 document.documentElement.addEventListener('pointerleave', () => track(null, null));
 
 start();
