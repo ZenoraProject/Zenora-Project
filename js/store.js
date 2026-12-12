@@ -211,14 +211,7 @@ function render() {
   else if (a === 'faq') { html = faq(); title = 'FAQ'; }
   else if (a === 'contact') { html = contact(); title = 'Contact'; }
   $('#view').innerHTML = html || '<section class="page"><h1>Not found</h1><p class="mute">This page does not exist.</p><a class="btn" href="/plugins" data-link>Browse plugins</a></section>';
-  document.title = (title ? title + ' | ' : '') + 'ZenoraProject';
-  $('.logo').innerHTML = esc(T('brand','ZENORA')) + '<b>.</b>';
-  $('#nav').innerHTML = navKeys().map(k => {
-    const [h, d, t] = NAV[k], on = h === '/' ? !a : path.startsWith(h);
-    return `<a href="${h}" data-link${on ? ' class="on"' : ''}>${esc(T(t, d))}</a>`;
-  }).join('');
-  $('#footer').innerHTML = footer();
-  drawBag();
+  document.querySelectorAll('.orb').forEach(o => { if (!o.closest('#view')) o.remove(); });
 }
 
 function drawBag() {
