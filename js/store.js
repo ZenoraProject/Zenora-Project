@@ -31,12 +31,15 @@ const cslug = c => slug(c.name) || 'c' + c.id;
 const count = c => products.filter(p => p.category === c.name).length;
 
 // Gambar utama: bola cahaya yang bernapas pelan, mengikuti kursor dengan lembut
-const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><i class="ring"></i><i class="ring"></i><i class="blob"></i></div>';
+const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><div class="warp"><div class="pop"><i class="ring"></i><i class="ring"></i><i class="blob"></i></div></div></div>';
 
 const card = p => `<a class="card" href="/plugin/${esc(pslug(p))}" data-link><div class="pic"><img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy"></div>
   <div class="body"><p class="mono">${esc(p.category || 'Cinema 4D')}</p><h3>${esc(p.name)}</h3><div class="foot"><span>${esc(rp(p.price))}</span><i>View →</i></div></div></a>`;
 const T = (k, d) => text[k] || d;
-const cta = () => `<section class="cta"><h2>${esc(T('cta','Doing the same task again and again? Let us build a tool for it.'))}</h2><a class="btn" href="/contact" data-link>${esc(T('btn_cta','Request a plugin'))}</a></section>`;
+// Gaya per elemen dari admin: rata teks dan ukuran
+const styles = () => { try { return JSON.parse(text.styles || '{}') || {}; } catch (e) { return {}; } };
+const cl = id => { const o = styles()[id] || {}; return (['left','center','right'].includes(o.align) ? ' al-' + o.align : '') + (['s','l'].includes(o.size) ? ' sz-' + o.size : ''); };
+const cta = () => `<section class="cta"><h2 class="${cl('cta').trim()}">${esc(T('cta','Doing the same task again and again? Let us build a tool for it.'))}</h2><a class="btn" href="/contact" data-link>${esc(T('btn_cta','Request a plugin'))}</a></section>`;
 const links = () => contacts.filter(c => /^(https?:|mailto:|tel:)/i.test(c.url));
 const ext = c => `href="${esc(c.url)}" ${/^http/i.test(c.url)?'target="_blank" rel="noopener"':''}`;
 
@@ -78,9 +81,9 @@ function sections() {
 }
 const heroBlock = () => {
   const lay = ['left','center'].includes(text.layout_hero) ? text.layout_hero : 'right';
-  return `<section class="hero ${lay}"><div><p class="mono">${esc(T('eyebrow','Cinema 4D plugins'))}</p>
-  <h1>${esc(T('tagline','Less clicking. More creating.'))}</h1>
-  <p class="mute">${esc(T('hero_desc','Small, focused plugins that remove the busywork from your 3D and motion projects.'))}</p>
+  return `<section class="hero ${lay}"><div><p class="mono${cl('eyebrow')}">${esc(T('eyebrow','Cinema 4D plugins'))}</p>
+  <h1 class="${cl('tagline').trim()}">${esc(T('tagline','Less clicking. More creating.'))}</h1>
+  <p class="mute${cl('hero_desc')}">${esc(T('hero_desc','Small, focused plugins that remove the busywork from your 3D and motion projects.'))}</p>
   <div class="row"><a class="btn blue" href="/plugins" data-link>${esc(T('btn_browse','Browse plugins'))}</a><a class="btn" href="/contact" data-link>${esc(T('btn_contact','Contact us'))}</a></div></div>
   <div class="react${text.hero_image ? ' frame' : ''}">${text.hero_image ? `<img src="${esc(text.hero_image)}" alt="">` : heroArt()}</div></section>`;
 };
@@ -88,13 +91,19 @@ const catsBlock = () => {
   if (!categories.length) return '';
   const n = i => String(i + 1).padStart(2, '0');
   const list = text.layout_cats === 'list';
-  return `<div class="head"><h2>${esc(T('h_cats','Categories'))}</h2></div>` + (list
-    ? `<div class="catlist">${categories.map((c,i) => `<a class="catrow" href="/plugins/${esc(cslug(c))}" data-link><span class="mono">${n(i)}</span><b>${esc(c.name)}</b><span class="mono">${count(c)} plugins</span><i>→</i></a>`).join('')}</div>`
-    : `<div class="cats">${categories.map((c,i) => `<a href="/plugins/${esc(cslug(c))}" data-link><span class="mono">${n(i)}</span><b>${esc(c.name)}</b>${c.description ? `<p class="mute">${esc(c.description)}</p>` : ''}<span class="n mono">${count(c)} plugins <i>→</i></span></a>`).join('')}</div>`);
+  return `<div class="head tight"><h2 class="h-sm${cl('h_cats')}">${esc(T('h_cats','Categories'))}</h2></div>` + (list
+    ? `<div class="catlist">${categories.map((c,i) => `<a class="catrow" href="/plugins/${esc(cslug(c))}" data-link><span class="mono">${n(i)}</span><b>${esc(c.name)}</b><span class="mono">${count(c)}</span><i>→</i></a>`).join('')}</div>`
+    : `<div class="cats">${categories.map(c => `<a href="/plugins/${esc(cslug(c))}" data-link><b>${esc(c.name)}</b><span class="mono">${count(c)}</span></a>`).join('')}</div>`);
 };
-const latestBlock = () => `<div class="head"><h2>${esc(T('h_latest','Latest plugins'))}</h2><a class="btn" href="/plugins" data-link>See all</a></div>
+const latestBlock = () => `<div class="head"><h2 class="${cl('h_latest').trim()}">${esc(T('h_latest','Latest plugins'))}</h2><a class="btn" href="/plugins" data-link>See all</a></div>
   <div class="grid">${products.slice(-3).reverse().map(card).join('') || '<p class="mute">Plugins are coming soon.</p>'}</div>`;
-const aboutBlock = () => text.about ? `<div class="head"><h2>${esc(T('h_about','About'))}</h2></div><p class="mute" style="max-width:640px">${esc(text.about)}</p>` : '';
+const aboutBlock = () => text.about ? `<div class="head"><h2 class="${cl('h_about').trim()}">${esc(T('h_about','About'))}</h2></div><p class="mute${cl('about')}" style="max-width:640px">${esc(text.about)}</p>` : '';
+const footer = () => `<div class="wrap"><div class="f-grid">
+  <div class="f-brand"><a class="logo" href="/" data-link>${esc(T('brand','ZENORA'))}<b>.</b></a><p>${esc(T('footer_about','Cinema 4D plugins that take the busywork out of your projects.'))}</p></div>
+  <div class="f-col"><h4>${esc(T('f_explore','Explore'))}</h4><a href="/plugins" data-link>All plugins</a>${categories.slice(0,4).map(c => `<a href="/plugins/${esc(cslug(c))}" data-link>${esc(c.name)}</a>`).join('')}</div>
+  <div class="f-col"><h4>${esc(T('f_help','Help'))}</h4><a href="/faq" data-link>FAQ</a><a href="/contact" data-link>Contact</a><button data-bag>Your bag</button></div>
+  <div class="f-col"><h4>${esc(T('f_social','Find us online'))}</h4>${links().map(c => `<a ${ext(c)}>${esc(c.label)} ↗</a>`).join('') || '<span>Coming soon</span>'}</div></div>
+  <div class="f-bot"><span>${esc(T('footer','© 2026 ZenoraProject'))}</span><span>${esc(T('footer_note','Made for 3D artists'))}</span></div></div>`;
 const home = () => sections().filter(s => s.on).map(s => ({hero:heroBlock, cats:catsBlock, latest:latestBlock, about:aboutBlock, cta}[s.id])()).join('');
 
 function grid(cat) {
@@ -179,8 +188,7 @@ function render() {
     l.dataset.def = l.dataset.def || l.textContent; l.textContent = T(names[h], l.dataset.def);
     l.classList.toggle('on', h === '/' ? !a : path.startsWith(h));
   });
-  $('#foot').textContent = text.footer || '© 2026 ZenoraProject';
-  $('#social').innerHTML = links().map(c => `<a ${ext(c)}>${esc(c.label)}</a>`).join('');
+  $('#footer').innerHTML = footer();
   drawBag();
 }
 
@@ -207,7 +215,7 @@ document.addEventListener('click', e => {
     $('#main').src = photos(products.find(p => pslug(p) === path.split('/')[2]))[b.dataset.photo];
     document.querySelectorAll('[data-photo]').forEach(t => t.classList.toggle('on', t === b));
   }
-  if (b.id === 'bagBtn') $('#bag').showModal();
+  if (b.id === 'bagBtn' || b.dataset.bag !== undefined) $('#bag').showModal();
   if (b.id === 'close') $('#bag').close();
   if (b.dataset.add) {
     if (bag.includes(b.dataset.add)) $('#bag').showModal();
@@ -262,7 +270,12 @@ let running = false;
 function follow() {
   const frame = $('.react');
   now.x += (aim.x - now.x) * .04; now.y += (aim.y - now.y) * .04;
-  if (frame) { frame.style.setProperty('--x', now.x.toFixed(3)); frame.style.setProperty('--y', now.y.toFixed(3)); }
+  if (frame) {
+    const d = Math.min(1.4, Math.hypot(now.x, now.y));
+    frame.style.setProperty('--x', now.x.toFixed(3)); frame.style.setProperty('--y', now.y.toFixed(3));
+    frame.style.setProperty('--ang', Math.atan2(now.y, now.x).toFixed(3) + 'rad');
+    frame.style.setProperty('--sx', (1 + .3 * d).toFixed(3)); frame.style.setProperty('--sy', (1 - .13 * d).toFixed(3));
+  }
   running = !!frame && Math.abs(aim.x-now.x) + Math.abs(aim.y-now.y) > .002;
   if (running) requestAnimationFrame(follow);
 }
@@ -275,6 +288,19 @@ function track(x, y) {
   if (!running) { running = true; requestAnimationFrame(follow); }
 }
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') track(e.clientX, e.clientY); });
+// Klik di bola: riak seperti air + sedikit goyang
+addEventListener('pointerdown', e => {
+  const orb = e.target.closest && e.target.closest('.orb');
+  if (!orb || calm.matches) return;
+  const r = orb.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (let i = 0; i < 3; i++) {
+    const d = document.createElement('i');
+    d.className = 'drop'; d.style.cssText = `left:${x}px;top:${y}px;animation-delay:${i * .17}s`;
+    orb.appendChild(d); setTimeout(() => d.remove(), 2200);
+  }
+  const pop = orb.querySelector('.pop');
+  pop.classList.remove('jelly'); void pop.offsetWidth; pop.classList.add('jelly');
+});
 document.documentElement.addEventListener('pointerleave', () => track(null, null));
 
 start();

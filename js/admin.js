@@ -171,12 +171,30 @@ document.onchange = async e => {
   button.disabled = false;
 };
 
-const KEYS = ['brand','nav_home','nav_plugins','nav_faq','nav_contact','eyebrow','tagline','hero_desc','btn_browse','btn_contact','hero_image','h_cats','h_latest','h_about','about','cta','btn_cta','footer','whatsapp','layout_hero','layout_cats','sections'];
+const KEYS = ['brand','nav_home','nav_plugins','nav_faq','nav_contact','eyebrow','tagline','hero_desc','btn_browse','btn_contact','hero_image','h_cats','h_latest','h_about','about','cta','btn_cta','footer_about','f_explore','f_help','f_social','footer','footer_note','whatsapp','layout_hero','layout_cats','sections','styles'];
 const SECTIONS = {hero:'Hero',cats:'Kategori',latest:'Plugin terbaru',about:'About',cta:'Ajakan (CTA)'};
 const SEG = {
   layout_hero:[['right','Gambar kanan'],['left','Gambar kiri'],['center','Tengah']],
-  layout_cats:[['cards','Kartu'],['list','Daftar']]
+  layout_cats:[['cards','Chip'],['list','Daftar']]
 };
+// id: [nama, jenis, bawaan, a = bisa rata teks, s = bisa ukuran]
+const EL = {
+  brand:['Nama brand','line','ZENORA'],
+  nav_home:['Menu 1','line','Home'], nav_plugins:['Menu 2','line','Plugins'], nav_faq:['Menu 3','line','FAQ'], nav_contact:['Menu 4','line','Contact'],
+  eyebrow:['Label kecil','line','Cinema 4D plugins','a'],
+  tagline:['Tagline utama','area','Less clicking. More creating.','as'],
+  hero_desc:['Deskripsi hero','area','Small, focused plugins that remove the busywork from your 3D and motion projects.','as'],
+  btn_browse:['Tombol utama','line','Browse plugins'], btn_contact:['Tombol kedua','line','Contact us'],
+  h_cats:['Judul kategori','line','Categories','s'], h_latest:['Judul plugin terbaru','line','Latest plugins','s'], h_about:['Judul about','line','About','s'],
+  about:['Isi about','area','','as'],
+  cta:['Teks ajakan','area','Doing the same task again and again? Let us build a tool for it.','as'], btn_cta:['Tombol ajakan','line','Request a plugin'],
+  footer_about:['Deskripsi footer','area','Cinema 4D plugins that take the busywork out of your projects.'],
+  f_explore:['Judul kolom 1','line','Explore'], f_help:['Judul kolom 2','line','Help'], f_social:['Judul kolom 3','line','Find us online'],
+  footer:['Hak cipta','line','© 2026 ZenoraProject'], footer_note:['Teks kanan bawah','line','Made for 3D artists']
+};
+const NOTE_ABOUT = 'Tulis tentang ZenoraProject (kosong = bagian ini tidak tampil)';
+let draft = {}, sel = null, dragId = null;
+
 function parseSections(v){
   const out = [], seen = new Set();
   for (const raw of String(v||'').split(',')) {
@@ -187,77 +205,141 @@ function parseSections(v){
   return out;
 }
 const joinSections = list => list.map(x => (x.on ? '' : '-') + x.id).join(',');
-const formVals = () => Object.fromEntries(KEYS.map(k => { const el = $('textForm').elements.namedItem(k); return [k, el ? el.value : '']; }));
+function parseStyles(v){ try { const o = JSON.parse(v || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+const is = (t, id) => sel && sel.t === t && sel.id === id;
+// hero_image dan whatsapp hidup di input biasa, salin ke draft sebelum menggambar ulang
+function syncExtra(){
+  const f = $('textForm').elements, h = f.namedItem('hero_image'), w = f.namedItem('whatsapp');
+  if (h) draft.hero_image = h.value;
+  if (w) draft.whatsapp = w.value;
+}
 
-function renderTexts(vals = data.settings){
-  const t = k => esc(vals[k] || '');
-  const area = (k, cls, ph, label) => `<textarea class="edit ${cls}" name="${k}" rows="1" placeholder="${esc(ph)}" aria-label="${label}">${t(k)}</textarea>`;
-  const line = (k, cls, ph, label) => `<input class="edit ${cls}" name="${k}" value="${t(k)}" placeholder="${esc(ph)}" aria-label="${label}">`;
-  const hero = vals.hero_image || '';
-  const heroLay = ['left','center'].includes(vals.layout_hero) ? vals.layout_hero : 'right';
-  const catLay = vals.layout_cats === 'list' ? 'list' : 'cards';
-  const lays = {layout_hero:heroLay, layout_cats:catLay};
-  const seg = k => `<div class="seg" data-key="${k}">${SEG[k].map(([v,l]) => `<button type="button" data-val="${v}" class="${lays[k]===v?'on':''}">${l}</button>`).join('')}</div>`;
-  const list = parseSections(vals.sections);
-  const catNames = data.categories.length ? data.categories.map(c => c.name) : ['Rigging','Animation','Utility'];
-  const latest = data.products.slice(-3).reverse().map(p => p.name);
-  while (latest.length < 3) latest.push('Nama plugin');
+function renderTexts(){
+  draft = Object.fromEntries(KEYS.map(k => [k, data.settings[k] || '']));
+  draft.styles = parseStyles(data.settings.styles); sel = null;
+  $('textForm').innerHTML = `<div class="ed"><div class="site" id="mini"></div><aside class="insp" id="insp"></aside></div>
+    <div class="s-wa"><label for="wa">Nomor WhatsApp untuk checkout</label><input id="wa" name="whatsapp" value="${esc(draft.whatsapp)}" placeholder="6281234567890" inputmode="numeric"></div>
+    <div class="savebar"><span>Klik teks atau bagian di preview, lalu ubah di panel. Seret bar bagian untuk mengubah urutan.</span><button class="primary">Simpan perubahan</button></div>`;
+  paint();
+}
+const paint = () => { paintMini(); paintInsp(); };
 
+function paintMini(){
+  syncExtra();
+  const d = draft, st = id => d.styles[id] || {};
+  const lay = ['left','center'].includes(d.layout_hero) ? d.layout_hero : 'right', catLay = d.layout_cats === 'list' ? 'list' : 'cards';
+  const list = parseSections(d.sections);
+  const cats = data.categories.length ? data.categories.map(c => c.name) : ['Rigging','Animation','Utility'];
+  const latest = data.products.slice(-3).reverse().map(p => p.name); while (latest.length < 3) latest.push('Nama plugin');
+  const e = (id, tag, extra = '') => `<${tag} class="el ${extra}${st(id).align ? ' al-'+st(id).align : ''}${st(id).size ? ' sz-'+st(id).size : ''}${is('el',id) ? ' sel' : ''}${d[id] ? '' : ' ph'}" data-el="${id}" tabindex="0">${esc(d[id] || EL[id][2] || NOTE_ABOUT)}</${tag}>`;
+  const hero = d.hero_image || '';
   const body = {
-    hero:`<div class="s-hero ${heroLay}"><div>${line('eyebrow','tiny','Cinema 4D plugins','Label kecil di atas tagline')}
-        ${area('tagline','big','Less clicking. More creating.','Tagline utama')}
-        ${area('hero_desc','dim','Small, focused plugins that remove the busywork from your 3D and motion projects.','Deskripsi di bawah tagline')}
-        <div class="s-btns">${line('btn_browse','pill blue','Browse plugins','Tombol utama')}${line('btn_contact','pill','Contact us','Tombol kedua')}</div></div>
-      <div class="pick s-img"><input type="hidden" name="hero_image" value="${esc(hero)}"><div class="auto">Bola cahaya otomatis</div><img src="${esc(hero)}" alt="" ${hero?'':'hidden'}>
+    hero:`<div class="s-hero ${lay}"><div>${e('eyebrow','div','tiny')}${e('tagline','div','big')}${e('hero_desc','div','dim')}<div class="s-btns">${e('btn_browse','span','pill blue')}${e('btn_contact','span','pill')}</div></div>
+      <div class="pick s-img"><input type="hidden" name="hero_image" value="${esc(hero)}"><i class="mini-orb"></i><img src="${esc(hero)}" alt="" ${hero?'':'hidden'}>
         <div class="s-tools"><label class="filebtn">Ganti gambar<input type="file" accept="image/*" hidden></label><button type="button" data-clear ${hero?'':'hidden'}>Hapus</button></div></div></div>`,
-    cats:`<div class="s-pad">${line('h_cats','h3','Categories','Judul bagian kategori')}
-      ${catLay==='list'
-        ? `<div class="m-list">${catNames.map((n,i) => `<div><span>${String(i+1).padStart(2,'0')}</span><b>${esc(n)}</b><em>→</em></div>`).join('')}</div>`
-        : `<div class="m-cards">${catNames.map((n,i) => `<div><span>${String(i+1).padStart(2,'0')}</span><b>${esc(n)}</b><em>0 plugins →</em></div>`).join('')}</div>`}</div>`,
-    latest:`<div class="s-pad">${line('h_latest','h3','Latest plugins','Judul bagian plugin terbaru')}
-      <div class="m-cards">${latest.map(n => `<div class="pl"><i></i><b>${esc(n)}</b></div>`).join('')}</div></div>`,
-    about:`<div class="s-pad">${line('h_about','h3','About','Judul bagian about')}${area('about','dim','Tulis tentang ZenoraProject (kosong = bagian ini tidak tampil)','Tentang')}</div>`,
-    cta:`<div class="s-cta">${area('cta','mid','Doing the same task again and again? Let us build a tool for it.','Ajakan plugin custom')}${line('btn_cta','pill white','Request a plugin','Tombol ajakan')}</div>`
+    cats:`<div class="s-pad">${e('h_cats','div','h3')}${catLay === 'list'
+      ? `<div class="m-list">${cats.map((n,i) => `<div><span>${String(i+1).padStart(2,'0')}</span><b>${esc(n)}</b><em>→</em></div>`).join('')}</div>`
+      : `<div class="m-chips">${cats.map(n => `<div><b>${esc(n)}</b><em>0</em></div>`).join('')}</div>`}</div>`,
+    latest:`<div class="s-pad">${e('h_latest','div','h3')}<div class="m-cards">${latest.map(n => `<div><i></i><b>${esc(n)}</b></div>`).join('')}</div></div>`,
+    about:`<div class="s-pad">${e('h_about','div','h3')}${e('about','div','dim')}</div>`,
+    cta:`<div class="s-cta">${e('cta','div','mid')}${e('btn_cta','span','pill white')}</div>`
   };
-  const extra = {hero:seg('layout_hero'), cats:seg('layout_cats')};
-
-  $('textForm').innerHTML = `<div class="site">
-    <div class="s-nav"><span class="logo">${line('brand','brand','ZENORA','Nama brand')}<b>.</b></span>
-      <span class="s-links">${line('nav_home','nl','Home','Menu 1')}${line('nav_plugins','nl','Plugins','Menu 2')}${line('nav_faq','nl','FAQ','Menu 3')}${line('nav_contact','nl','Contact','Menu 4')}</span></div>
-    ${list.map((x,i) => `<section class="s-sec ${x.on?'':'off'}" data-sec="${x.id}">
-      <div class="s-bar"><em>${SECTIONS[x.id]}${x.on?'':' · disembunyikan'}</em>${extra[x.id]||''}
-        <span class="s-move"><button type="button" data-move="-1" aria-label="Naik" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="Turun" ${i<list.length-1?'':'disabled'}>↓</button><button type="button" data-eye>${x.on?'Sembunyikan':'Tampilkan'}</button></span></div>
-      ${body[x.id]}</section>`).join('')}
-    <div class="s-foot">${line('footer','','© 2026 ZenoraProject','Teks footer')}</div></div>
-    <input type="hidden" name="layout_hero" value="${heroLay}"><input type="hidden" name="layout_cats" value="${catLay}"><input type="hidden" name="sections" value="${esc(joinSections(list))}">
-    <div class="s-wa"><label for="wa">Nomor WhatsApp untuk checkout</label><input id="wa" name="whatsapp" value="${t('whatsapp')}" placeholder="6281234567890" inputmode="numeric"></div>
-    <div class="savebar"><span>Klik tulisan untuk mengubah nama. Tombol di tiap bagian untuk layout dan urutan.</span><button class="primary">Simpan perubahan</button></div>`;
+  $('mini').innerHTML = `<div class="s-nav"><span class="logo">${e('brand','span','brand')}<b>.</b></span><span class="s-links">${['nav_home','nav_plugins','nav_faq','nav_contact'].map(k => e(k,'span','nl')).join('')}</span></div>
+    ${list.map(x => `<section class="s-sec${x.on?'':' off'}${is('sec',x.id)?' sel':''}" data-sec="${x.id}"><div class="s-bar" draggable="true"><span class="grip">⋮⋮</span><em>${SECTIONS[x.id]}${x.on?'':' · disembunyikan'}</em></div><div class="s-body">${body[x.id]}</div></section>`).join('')}
+    <div class="s-footer"><div class="sf-grid"><div class="sf-brand"><div class="flogo">${esc(d.brand || 'ZENORA')}<b>.</b></div>${e('footer_about','div','dim')}</div>
+      <div>${e('f_explore','div','fh')}<span>All plugins</span><span>${esc(cats[0])}</span></div>
+      <div>${e('f_help','div','fh')}<span>FAQ</span><span>Contact</span></div>
+      <div>${e('f_social','div','fh')}<span>Instagram ↗</span><span>WhatsApp ↗</span></div></div>
+      <div class="sf-bot">${e('footer','span')}${e('footer_note','span')}</div></div>`;
   grow();
 }
-$('textForm').addEventListener('click', e => {
-  const b = e.target.closest('button');
-  if (!b || b.hasAttribute('data-clear')) return;
-  const v = formVals();
-  if (b.dataset.val) { v[b.parentNode.dataset.key] = b.dataset.val; return renderTexts(v); }
-  const sec = b.closest('[data-sec]');
-  if (!sec) return;
-  const list = parseSections(v.sections), i = list.findIndex(x => x.id === sec.dataset.sec);
+
+const seg = (name, opts, cur) => `<div class="seg" data-seg="${name}">${opts.map(([v,l]) => `<button type="button" data-v="${v}" class="${cur===v?'on':''}">${l}</button>`).join('')}</div>`;
+function paintInsp(){
+  const box = $('insp');
+  if (!sel) { box.innerHTML = '<h3>Editor</h3><p class="hint">Klik teks atau tombol di preview untuk mengubahnya.</p><p class="hint">Klik bar bagian (Hero, Kategori, dst.) untuk ganti layout, urutan, atau menyembunyikannya. Bar juga bisa diseret.</p>'; return; }
+  if (sel.t === 'el') {
+    const [label, kind, def, flags = ''] = EL[sel.id], s = draft.styles[sel.id] || {};
+    box.innerHTML = `<h3>${label}</h3><div class="ctl"><label for="insText">Teks</label>${kind === 'area'
+        ? `<textarea id="insText" rows="3" placeholder="${esc(def)}">${esc(draft[sel.id])}</textarea>`
+        : `<input id="insText" type="text" value="${esc(draft[sel.id])}" placeholder="${esc(def)}">`}</div>
+      ${flags.includes('a') ? `<div class="ctl"><label>Rata teks</label>${seg('align',[['left','Kiri'],['center','Tengah'],['right','Kanan']], s.align || '')}</div>` : ''}
+      ${flags.includes('s') ? `<div class="ctl"><label>Ukuran</label>${seg('size',[['s','Kecil'],['','Normal'],['l','Besar']], s.size || '')}</div>` : ''}
+      <button type="button" data-reset>Kembalikan bawaan</button>`;
+    return;
+  }
+  const list = parseSections(draft.sections), i = list.findIndex(x => x.id === sel.id), x = list[i];
+  const key = {hero:'layout_hero', cats:'layout_cats'}[sel.id];
+  const cur = key === 'layout_hero' ? (['left','center'].includes(draft.layout_hero) ? draft.layout_hero : 'right') : (draft.layout_cats === 'list' ? 'list' : 'cards');
+  box.innerHTML = `<h3>${SECTIONS[sel.id]}</h3>${key ? `<div class="ctl"><label>Layout</label>${seg(key, SEG[key], cur)}</div>` : ''}
+    <div class="ctl"><label>Posisi</label><div class="two"><button type="button" data-move="-1" ${i?'':'disabled'}>↑ Naik</button><button type="button" data-move="1" ${i<list.length-1?'':'disabled'}>↓ Turun</button></div></div>
+    <button type="button" data-eye>${x.on ? 'Sembunyikan bagian' : 'Tampilkan bagian'}</button>`;
+}
+function choose(next){
+  sel = next; paint();
+  const t = $('insText'); if (t) t.focus({preventScroll:true});
+  if (matchMedia('(max-width:900px)').matches) $('insp').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+const F = $('textForm');
+F.addEventListener('click', e => {
+  const t = e.target, el = t.closest('.el');
+  if (el && el.closest('#mini')) return choose({t:'el', id:el.dataset.el});
+  const bar = t.closest('.s-bar');
+  if (bar) return choose({t:'sec', id:bar.closest('[data-sec]').dataset.sec});
+  const b = t.closest('button');
+  if (!b || !sel || !b.closest('#insp')) return;
+  if (b.hasAttribute('data-reset')) { delete draft.styles[sel.id]; draft[sel.id] = ''; return choose(sel); }
+  if (b.dataset.v !== undefined) {
+    const name = b.closest('[data-seg]').dataset.seg;
+    if (name === 'align' || name === 'size') {
+      const o = draft.styles[sel.id] = draft.styles[sel.id] || {};
+      o[name] = name === 'align' && o.align === b.dataset.v ? '' : b.dataset.v;
+    } else draft[name] = b.dataset.v;
+    return paint();
+  }
+  const list = parseSections(draft.sections), i = list.findIndex(x => x.id === sel.id);
   if (b.dataset.move) { const j = i + +b.dataset.move; if (list[j]) [list[i],list[j]] = [list[j],list[i]]; }
   else if (b.hasAttribute('data-eye')) list[i].on = !list[i].on;
   else return;
-  v.sections = joinSections(list); renderTexts(v);
+  draft.sections = joinSections(list); paint();
 });
+F.addEventListener('input', e => {
+  if (e.target.id !== 'insText' || !sel) return;
+  draft[sel.id] = e.target.value; paintMini();
+});
+F.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (e.target.matches('.el')) { e.preventDefault(); e.target.click(); }
+  else if (e.target.id === 'insText' && e.target.tagName === 'INPUT') e.preventDefault();
+});
+// seret bar bagian untuk mengubah urutan
+F.addEventListener('dragstart', e => {
+  const bar = e.target.closest && e.target.closest('.s-bar');
+  if (!bar) return;
+  dragId = bar.closest('[data-sec]').dataset.sec; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId);
+});
+F.addEventListener('dragover', e => { if (dragId && e.target.closest('[data-sec]')) e.preventDefault(); });
+F.addEventListener('drop', e => {
+  const to = e.target.closest('[data-sec]');
+  if (!dragId || !to) return;
+  e.preventDefault();
+  const list = parseSections(draft.sections), from = list.findIndex(x => x.id === dragId), at = list.findIndex(x => x.id === to.dataset.sec);
+  if (from >= 0 && at >= 0 && from !== at) { list.splice(at, 0, list.splice(from, 1)[0]); draft.sections = joinSections(list); }
+  dragId = null; paint();
+});
+F.addEventListener('dragend', () => dragId = null);
+
 // tinggi kotak teks mengikuti isinya
 function grow(){
   for (const a of $('textForm').querySelectorAll('textarea')) { a.style.height = 'auto'; if (a.scrollHeight) a.style.height = a.scrollHeight + 2 + 'px'; }
 }
-$('textForm').oninput = grow;
 addEventListener('resize', grow);
-$('textForm').onsubmit = async e => {
-  e.preventDefault();
-  const rows = KEYS.map(key => ({key, value:e.target.elements.namedItem(key).value.trim()}));
-  const wa = rows.find(r => r.key==='whatsapp');
-  wa.value = wa.value.replace(/\D/g,'').replace(/^0/,'62');
+F.onsubmit = async e => {
+  e.preventDefault(); syncExtra();
+  draft.whatsapp = String(draft.whatsapp || '').replace(/\D/g,'').replace(/^0/,'62');
+  const clean = {};
+  for (const [id, o] of Object.entries(draft.styles)) { const v = {}; if (o.align) v.align = o.align; if (o.size) v.size = o.size; if (Object.keys(v).length) clean[id] = v; }
+  const rows = KEYS.map(key => ({key, value: key === 'styles' ? JSON.stringify(clean) : String(draft[key] || '').trim()}));
   try {
     if (!demo) await run(db.from('settings').upsert(rows));
     rows.forEach(r => data.settings[r.key] = r.value);
