@@ -84,6 +84,11 @@
   function start(orb) {
     if (orb.dataset.live) return;
     orb.dataset.live = '1';
+    // Kunci posisi: bola kontur tidak boleh bergeser, berputar, atau gepeng mengikuti kursor
+    const warp = orb.querySelector('.warp');
+    if (warp) ['translate', 'rotate', 'scale'].forEach(p => warp.style.setProperty(p, 'none', 'important'));
+    const glow = orb.querySelector('.glow');
+    if (glow) glow.style.setProperty('translate', 'none', 'important');
     const cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
     (orb.querySelector('.pop') || orb).appendChild(cv);
@@ -92,7 +97,6 @@
     if (calm.matches) { requestAnimationFrame(() => draw(o, 3000)); return; }
     if (!running) { running = true; requestAnimationFrame(frame); }
   }
-
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     if (!mouse.on) { mouse.x = mouse.tx = e.clientX; mouse.y = mouse.ty = e.clientY; }
