@@ -71,18 +71,24 @@ ul{list-style:none}
 .links a{display:flex;justify-content:space-between;gap:16px;padding:22px 4px;border-bottom:1px solid var(--line);font-size:clamp(20px,3.5vw,34px);font-weight:700;letter-spacing:-.03em;transition:.25s}
 .links a:hover{color:var(--blue);padding-inline:14px}
 details{border-bottom:1px solid var(--line);padding:18px 0;max-width:760px}summary{cursor:pointer;font-weight:600}
+details p{margin-top:10px}
 .cta{margin-top:80px;padding:clamp(28px,6vw,64px);border-radius:28px;background:linear-gradient(130deg,#3d7bff,#1b3a9c)}
 .cta h2{max-width:640px;margin-bottom:22px}.cta .btn{background:#fff;color:#050506;border-color:#fff}
+
+/* Footer */
 footer{border-top:1px solid var(--line);color:var(--mute)}
-.f-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;padding-block:52px 34px}
+.f-grid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px;padding-block:52px 34px;align-items:start}
 .f-brand .logo{display:inline-block;color:var(--text);margin-bottom:14px}
 .f-brand p{max-width:300px;font-size:14px}
 footer h4{color:var(--text);font-size:14px;margin-bottom:14px}
 .f-col{display:grid;gap:10px;align-content:start;font-size:14px}
+.f-col a,.f-col button,.f-col span{display:block;width:fit-content;line-height:1.5}
 .f-col a,.f-col button{color:var(--mute);text-align:left;padding:0;transition:.2s}
 .f-col a:hover,.f-col button:hover{color:var(--text)}
 .f-bot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-block:22px;border-top:1px solid var(--line);font-size:13px}
-@media(max-width:800px){.f-grid{grid-template-columns:1fr 1fr}.f-brand{grid-column:1/-1}}
+@media(max-width:800px){.f-grid{grid-template-columns:1fr 1fr;gap:28px}.f-brand{grid-column:1/-1}}
+@media(max-width:420px){.f-grid{grid-template-columns:1fr}}
+
 dialog{margin:auto;width:min(440px,100% - 24px);max-height:88dvh;padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text)}
 dialog::backdrop{background:#000c}
 dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -97,7 +103,8 @@ dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;bor
 .react svg{display:block;width:100%;aspect-ratio:1}
 .react .spin{transform-origin:400px 300px;animation:spin 90s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.react img{scale:1.03;translate:calc(var(--x,0)*-6px) calc(var(--y,0)*-6px)}
+/* Foto di hero: diam, tanpa efek mengikuti kursor */
+.react.frame img{aspect-ratio:1}
 .orb{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
 .orb i,.orb .warp,.orb .pop{position:absolute;pointer-events:none}
 .orb i{border-radius:50%}
@@ -136,4 +143,3 @@ dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;bor
 .contact li i{font-style:normal;color:var(--mute);transition:.2s}
 .contact li a:hover .ico{color:var(--blue);border-color:var(--blue)}.contact li a:hover .who b{color:var(--blue)}
 .contact li a:hover i{color:var(--blue);transform:translate(2px,-2px)}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
