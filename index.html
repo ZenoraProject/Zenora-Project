@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZenoraProject — Plugins for Creative Software</title>
+  <meta name="description" content="Plugin simpel dan rapi untuk Cinema 4D dan software kreatif lainnya.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <a href="#top" class="tb-left">ZENORA<br>PROJECT</a>
+    <div class="tb-center">PLUGINS FOR CREATIVE SOFTWARE<br>2026</div>
+    <button class="tb-right" id="openCart" aria-label="Buka keranjang">CART (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <main id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1 class="wordmark">ZENORA<span class="dot"></span></h1>
+
+      <div class="device" aria-hidden="true">
+        <div class="device-screen"><span>Z.</span></div>
+      </div>
+
+      <p class="tagline">Tools that fit<br>your workflow.</p>
+      <a href="#products" class="hero-cta">Lihat plugin ↓</a>
+    </section>
+
+    <!-- PRODUCTS -->
+    <section class="section" id="products">
+      <div class="section-head">
+        <h2>Plugins</h2>
+        <div class="filters" id="filters"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <!-- WHY -->
+    <section class="section why">
+      <div><span class="num">01</span><h3>Simpel</h3><p>Satu klik, langsung jalan. Tanpa pengaturan yang bikin pusing.</p></div>
+      <div><span class="num">02</span><h3>Rapi</h3><p>Antarmuka bersih dan konsisten di semua plugin.</p></div>
+      <div><span class="num">03</span><h3>Terawat</h3><p>Update berkala dan support lewat WhatsApp atau email.</p></div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div>ZENORAPROJECT © 2026</div>
+    <div class="links">
+      <a href="#products">Plugins</a>
+      <a href="mailto:hello@zenoraproject.com">Kontak</a>
+    </div>
+  </footer>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- PRODUCT MODAL -->
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <button class="close" id="closeModal" aria-label="Tutup">✕</button>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+
+  <!-- CART DRAWER -->
+  <aside class="drawer" id="drawer" aria-label="Keranjang">
+    <div class="drawer-head">
+      <span>KERANJANG</span>
+      <button class="close" id="closeCart" aria-label="Tutup">✕</button>
+    </div>
+    <div class="drawer-items" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="total"><span>Total</span><strong id="cartTotal">Rp 0</strong></div>
+      <button class="btn btn-primary" id="checkoutBtn">Checkout</button>
+    </div>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
