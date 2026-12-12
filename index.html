@@ -3,262 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ZenoraProject — Plugins for creative workflows</title>
+<title>ZenoraProject | Plugins that remove the busywork</title>
 <style>
-:root{--bg:#060607;--card:#0d0e11;--line:#1d1f25;--text:#f2f2f3;--muted:#8a8d96;--blue:#3d7bff;--ease:cubic-bezier(.2,.7,.2,1)}
+:root{--bg:#07080a;--panel:#0e1014;--line:#1f232b;--text:#f1f2f4;--muted:#868b96;--blue:#3d7bff}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{background:var(--bg);color:var(--text);font:16px/1.65 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:hidden}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.65 Inter,"Segoe UI",system-ui,sans-serif}
 a{color:inherit;text-decoration:none}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+.wrap{width:min(1120px,100% - 32px);margin-inline:auto}
 .muted{color:var(--muted)}
-.label{color:var(--muted);font-size:11px;letter-spacing:.22em;text-transform:uppercase}
-.top{text-align:center;font-size:12px;padding:6px;background:#0b1430;color:#b9ccff}
-header{position:sticky;top:8px;z-index:5;margin-top:8px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;border:1px solid var(--line);border-radius:99px;background:rgba(13,14,17,.92);backdrop-filter:blur(10px)}
-.logo{font-weight:800}.logo span,em{color:var(--blue)}
-nav{display:flex;gap:26px;font-size:14px}
-nav a{color:var(--muted)}nav a:hover{color:var(--text)}
-.icons{display:flex;gap:14px;font-size:14px}
-.link{background:none;border:0}
-#menu{display:none}
-em{font-family:Georgia,serif;font-weight:400}
-h1{font-size:clamp(42px,7vw,74px);line-height:1.04;letter-spacing:-.045em;margin:18px 0}
-h2{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.035em;margin:8px 0 12px}
-.btn{display:inline-block;padding:12px 24px;border:1px solid var(--text);border-radius:99px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;transition:.3s}
-.btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
-.ghost{background:none;color:var(--text);border-color:var(--line)}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
-section{padding-block:72px}
-.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:center}
-.visual{position:relative;aspect-ratio:4/3;padding:8px;border:1px solid #2b2f39;border-radius:28px;background:var(--card);box-shadow:0 50px 100px -50px rgba(61,123,255,.6);animation:float 8s ease-in-out infinite}
-.pic{display:grid;place-items:center;overflow:hidden;width:100%;height:100%;border-radius:20px;background:radial-gradient(circle at 50% 125%,#2452b8,#0a1024 48%,#08090c 75%);font-weight:300;letter-spacing:.3em;text-align:center}
-.pic img{width:100%;height:100%;object-fit:cover}
-.chip{position:absolute;right:-6px;bottom:-14px;padding:8px 16px;border-radius:99px;background:var(--blue);font-size:12px}
-.trio,.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.box{padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
-.feature{display:grid;grid-template-columns:1fr 1.2fr;gap:18px;margin-top:28px}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:24px}
-.card{display:flex;flex-direction:column;text-align:left;gap:4px;padding:12px;border:1px solid var(--line);border-radius:20px;background:var(--card);transition:.4s var(--ease)}
-.card:hover{border-color:var(--blue);transform:translateY(-5px)}
-.card .pic{aspect-ratio:1;height:auto;font-size:13px;margin-bottom:8px}
-.big .pic{aspect-ratio:4/5}
-.side .card:nth-child(3){grid-column:1/-1}
-.side .card:nth-child(3) .pic{aspect-ratio:5/2}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-.tools button,.tools input{padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:none;font-size:14px}
-.tools .on{border-color:var(--blue)}
-.story{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding:36px}
+.mono{font:11px/1.6 ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:20px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:.14em}.logo i{color:var(--blue);font-style:normal}
+nav{display:flex;gap:28px;color:var(--muted)}nav a:hover{color:var(--text)}
+.btn{display:inline-block;padding:10px 20px;border:1px solid var(--blue);border-radius:8px;background:var(--blue);color:#fff;font-weight:600;transition:.25s}
+.btn:hover{filter:brightness(1.15)}
+.line{border:1px solid var(--line);border-radius:8px;padding:10px 20px;background:none}
+.line:hover{border-color:var(--blue)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+section{padding-block:72px;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+h1{font-size:clamp(40px,6vw,70px);line-height:1.05;letter-spacing:-.045em;margin:16px 0}
+h1 span{color:var(--blue)}
+h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.03em;line-height:1.2;margin:6px 0 24px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.hero>div{animation:in .8s ease both}
+.window{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+.titlebar{display:flex;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.stage{position:relative;aspect-ratio:4/3}
+.stage svg,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.curve{stroke-dasharray:600;animation:draw 4s ease-in-out infinite alternate}
+.knob{offset-path:path("M40 250 C160 250 190 50 360 50");animation:move 4s ease-in-out infinite alternate}
+.bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{padding:6px 14px;border:1px solid var(--line);border-radius:6px}
+.tabs .on{background:var(--text);color:var(--bg)}
+#search{padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.library{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}
+.item{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;width:100%;text-align:left;padding:12px;border-bottom:1px solid var(--line);transition:.25s}
+.item:hover,.item.on{background:var(--panel)}
+.item.on{box-shadow:inset 3px 0 var(--blue)}
+.thumb{display:block;width:64px;height:64px;border-radius:8px;object-fit:cover}
+.item b{display:block}
+#inspector{position:sticky;top:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px}
+.big{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps div{border-top:2px solid var(--blue);padding-top:16px}
 details{border-bottom:1px solid var(--line);padding:16px 0}summary{cursor:pointer}
-.center{text-align:center}.center p{max-width:620px;margin:12px auto}
-footer{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;padding-block:48px;border-top:1px solid var(--line);font-size:14px}
-footer a{display:block;color:var(--muted)}
-dialog{margin:auto;width:min(440px,100% - 24px);padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text)}
-dialog::backdrop{background:rgba(0,0,0,.75)}
-dialog[open]{animation:rise .35s var(--ease)}
-dialog form{text-align:right}
-dialog .pic{aspect-ratio:4/3;height:auto;margin:12px 0}
-li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
-.reveal{opacity:0;transform:translateY(20px);transition:.8s var(--ease)}.reveal.show{opacity:1;transform:none}
-@keyframes float{50%{translate:0 -10px}}
-@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:32px;color:var(--muted)}
+#social{display:flex;gap:16px}
+dialog{margin:auto;width:min(420px,100% - 24px);max-height:90vh;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text)}
+dialog::backdrop{background:#000c}
+dialog form{text-align:right;margin-bottom:8px}
+li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+#admin{max-width:720px;padding-block:24px}
+#admin input:not([type=checkbox]),#admin textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+#admin label{display:block;margin-top:12px;color:var(--muted)}
+#admin .box{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px;margin-top:16px}
+#admin .big{max-width:220px}
+.abar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;background:var(--bg);padding:12px 0}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+@keyframes draw{from{stroke-dashoffset:600}}
+@keyframes move{from{offset-distance:0%}to{offset-distance:100%}}
 @media(max-width:800px){
-  #menu{display:block}
-  .bar{border-radius:24px;flex-wrap:wrap;padding:12px 16px}
-  nav{display:none;order:3;width:100%;flex-direction:column;gap:10px}
-  nav.open{display:flex}
-  .hero,.feature,.story,.three{grid-template-columns:1fr}
-  .trio{grid-template-columns:repeat(3,1fr);gap:8px}
-  .trio .box{padding:14px 8px;text-align:center;font-size:12px}
-  .grid{grid-template-columns:1fr 1fr;gap:10px}
-  section{padding-block:48px}
-  .story{padding:20px}
-  footer{grid-template-columns:1fr 1fr}
+  nav{order:3;width:100%;justify-content:space-between;gap:8px}
+  .hero,.library,.steps{grid-template-columns:1fr}
+  #inspector{display:none}
+  section{padding-block:44px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="top">✦ Simple tools for precise work ✦</div>
-<header class="wrap"><div class="bar">
-  <a href="#home" class="logo">ZENORA<span>.</span></a>
-  <nav id="nav"><a href="#home">Home</a><a href="#shop">Shop</a><a href="#story">Our Story</a><a href="#faq">FAQ</a><a href="#journal">Journal</a><a href="#contact">Contact</a></nav>
-  <div class="icons">
-    <button class="link" id="searchBtn">Search</button>
-    <button class="link" id="bagBtn">Bag (<b id="count">0</b>)</button>
-    <button class="link" id="menu">Menu</button>
-  </div>
-</div></header>
+<div id="site" class="wrap">
+<header>
+  <a href="#home" class="logo">ZENORA<i>/</i></a>
+  <nav><a href="#library">Library</a><a href="#process">Process</a><a href="#faq">FAQ</a><a href="#contact">Contact</a></nav>
+  <button class="line" id="bagBtn">Bag (<span id="count">0</span>)</button>
+</header>
 
-<main class="wrap">
-<section id="home">
-  <div class="hero">
-    <div>
-      <p class="label">✦ Your creative toolkit</p>
-      <h1>Small tools.<br>Big results.<br>Made for your <em>workflow.</em></h1>
-      <p class="muted">Thoughtful plugins that take the repetitive work out of your creative day.</p>
-      <div class="actions"><a class="btn" href="#shop">Shop the collection ↗</a><a class="btn ghost" href="#story">Our story</a></div>
-    </div>
-    <div class="visual"><div class="pic" id="heroPic"></div><span class="chip">Built for creators</span></div>
+<section id="home" class="hero">
+  <div>
+    <p class="mono">Plugin studio / creative software</p>
+    <h1>Less clicking.<br>More <span>creating.</span></h1>
+    <p class="muted">Small, focused plugins that remove the busywork from 3D and motion projects.</p>
+    <div class="row"><a class="btn" href="#library">Open the library</a><a class="line" href="#contact">Request a plugin</a></div>
+  </div>
+  <div class="window">
+    <div class="titlebar mono"><span>Zenora panel</span><span>v1.0</span></div>
+    <div class="stage" id="stage"></div>
   </div>
 </section>
 
-<div class="trio reveal">
-  <div class="box"><b>Precise</b><p class="muted">Focused features</p></div>
-  <div class="box"><b>Simple</b><p class="muted">Clean interface</p></div>
-  <div class="box"><b>Practical</b><p class="muted">Made for daily work</p></div>
-</div>
-
-<section class="reveal">
-  <p class="label">01 / Chosen for you</p>
-  <h2>A focused collection<br>to create with.</h2>
-  <p class="muted">A few picks from the store.</p>
-  <div class="feature"><div id="big"></div><div class="side" id="side"></div></div>
+<section id="library">
+  <p class="mono">The library</p>
+  <h2>Pick a tool, see what it does.</h2>
+  <div class="bar"><div class="tabs" id="tabs"></div><input id="search" type="search" placeholder="Search plugins"></div>
+  <div class="library"><div id="list"></div><aside id="inspector"></aside></div>
 </section>
 
-<section class="reveal">
-  <p class="label">02 / Find your software</p>
-  <h2>Pick your<br>kind of workflow.</h2>
-  <div class="grid" id="cats"></div>
-</section>
-
-<section id="shop">
-  <p class="label">Shop</p><h2>All plugins.</h2>
-  <div class="tools"><input id="search" type="search" placeholder="Search plugins"><span id="filters" class="tools" style="margin:0"></span></div>
-  <div class="grid" id="grid"></div>
-</section>
-
-<section id="story" class="reveal">
-  <div class="box story">
-    <div>
-      <p class="label">03 / The idea behind it</p><h2>More than just<br>another plugin.</h2>
-      <p class="muted">Good tools stay out of the way. ZenoraProject builds small, clear plugins so you can spend more time creating.</p>
-      <div class="actions"><a class="btn" href="#contact">Work with us ↗</a></div>
-    </div>
-    <div class="visual"><div class="pic">ZENORA</div></div>
+<section id="process">
+  <p class="mono">Process</p>
+  <h2>From bag to desktop.</h2>
+  <div class="steps">
+    <div><b>Choose</b><p class="muted">Browse the library and add the tools you need.</p></div>
+    <div><b>Confirm</b><p class="muted">Send your order through WhatsApp.</p></div>
+    <div><b>Install</b><p class="muted">Receive your files and setup notes in the chat.</p></div>
   </div>
 </section>
 
-<section class="center reveal">
-  <p class="label">04 / Simple steps</p><h2>Your short<br>shopping journey.</h2>
-</section>
-<div class="three reveal">
-  <div class="box"><h3>01 Find your plugin</h3><p class="muted">Browse by software and read the details.</p></div>
-  <div class="box"><h3>02 Add to bag</h3><p class="muted">Save the tools you want.</p></div>
-  <div class="box"><h3>03 Send your order</h3><p class="muted">Review your bag and message us on WhatsApp.</p></div>
-</div>
-
-<section id="faq" class="reveal">
-  <p class="label">FAQ</p><h2>Good to know.</h2>
-  <details><summary>How do I order?</summary><p class="muted">Add plugins to your bag, then check out via WhatsApp.</p></details>
+<section id="faq">
+  <p class="mono">FAQ</p>
+  <h2>Before you buy.</h2>
   <details><summary>Which software is supported?</summary><p class="muted">Each product shows the software it is made for.</p></details>
-  <details><summary>How will I receive my files?</summary><p class="muted">We will share the delivery details in the WhatsApp chat.</p></details>
+  <details><summary>How do I receive my plugin?</summary><p class="muted">We share the delivery details in the WhatsApp chat.</p></details>
+  <details><summary>Can you build a custom tool?</summary><p class="muted">Yes, tell us about your workflow.</p></details>
 </section>
 
-<section id="journal" class="reveal">
-  <p class="label">Journal</p><h2>Notes from the studio.</h2>
-  <div class="three">
-    <div class="box"><h3>Cleaner scenes</h3><p class="muted">Name objects early and group them by purpose.</p></div>
-    <div class="box"><h3>Repeat less</h3><p class="muted">If you do a task three times, consider automating it.</p></div>
-    <div class="box"><h3>Keep versions</h3><p class="muted">Save a new version before any big change.</p></div>
-  </div>
+<section id="contact">
+  <p class="mono">Custom work</p>
+  <h2>Stuck doing the same task again?</h2>
+  <p class="muted">Describe it to us and we will look into building a tool for it.</p>
+  <div class="row"><a class="btn" id="mail">Email the studio</a></div>
 </section>
 
-<section id="contact" class="center reveal">
-  <h2>A little studio,<br>built for <em>creators.</em></h2>
-  <p class="muted">Need a custom plugin? Tell us about your workflow.</p>
-  <div class="actions" style="justify-content:center"><a class="btn" id="mail">Contact us</a></div>
-</section>
-</main>
+<footer><span>© 2026 ZenoraProject</span><div id="social"></div><a href="#admin">Admin</a></footer>
 
-<footer class="wrap">
-  <div><b class="logo">ZENORA<span>.</span></b><p class="muted">Plugins for creative workflows.<br>© 2026 ZenoraProject</p></div>
-  <div><b>Explore</b><a href="#shop">Shop all</a><a href="#journal">Journal</a></div>
-  <div><b>Help</b><a href="#faq">FAQ</a><a href="#contact">Contact</a></div>
-  <div id="social"><b>Find us</b></div>
-</footer>
-
-<dialog id="detail"><form method="dialog"><button class="link">Close</button></form><div id="info"></div></dialog>
-<dialog id="bag"><form method="dialog"><button class="link">Close</button></form>
-  <h3>Your bag</h3><ul id="items"></ul><p>Total: <b id="total"></b></p><br><button class="btn" id="checkout">Checkout via WhatsApp</button>
+<dialog id="detail"><form method="dialog"><button>Close</button></form><div id="info"></div></dialog>
+<dialog id="bag"><form method="dialog"><button>Close</button></form>
+  <h3>Your bag</h3><ul id="items"></ul><p>Total: <b id="total"></b></p>
+  <div class="row"><button class="btn" id="checkout">Checkout via WhatsApp</button></div>
 </dialog>
+</div>
 
-<script src="data.js"></script>
+<div id="admin" class="wrap" hidden>
+  <h2>Store admin</h2>
+  <div class="abar">
+    <button class="line" id="add">+ Add product</button>
+    <a class="line" href="#home">Preview store</a>
+    <button class="btn" id="publish">Download index.html</button>
+    <button class="line" id="reset">Reset changes</button>
+  </div>
+  <p class="muted" id="status">Changes are saved as a draft in this browser.</p>
+  <div id="settings" class="box"></div>
+  <div id="products"></div>
+</div>
+
+<script id="data" type="application/json">
+{"settings":{"whatsapp":"620000000000","email":"hello@example.com","instagram":"https://example.com/instagram","tiktok":"https://example.com/tiktok","heroImage":""},
+"products":[
+{"id":"p1","name":"Rig Helper","category":"Cinema 4D","price":250000,"description":"Dummy: builds a basic rig setup in a few clicks.","image":""},
+{"id":"p2","name":"Scene Cleaner","category":"Cinema 4D","price":150000,"description":"Dummy: tidies names and empty objects in your scene.","image":""},
+{"id":"p3","name":"Ease Kit","category":"After Effects","price":100000,"description":"Dummy: applies easing presets to selected keyframes.","image":""},
+{"id":"p4","name":"Text Motion","category":"After Effects","price":120000,"description":"Dummy: animates titles from simple presets.","image":""},
+{"id":"p5","name":"Mesh Tool","category":"Blender","price":175000,"description":"Dummy: speeds up common mesh edits.","image":""},
+{"id":"p6","name":"UV Buddy","category":"Blender","price":90000,"description":"Dummy: arranges UV islands quickly.","image":""}
+]}
+</script>
+
 <script>
+const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
 const $ = s => document.querySelector(s);
-let store = window.STORE;
-if (location.search.includes("preview")) {
-  try { store = JSON.parse(localStorage.getItem("zp-draft")) || store; } catch (e) {}
-}
-const { settings, products } = store;
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const published = JSON.stringify(JSON.parse($("#data").textContent));
+const draft = read("zp9-draft");
+const data = draft && draft.base === published ? draft.data : JSON.parse(published);
+let bag = read("zp9-bag") || [], filter = "All", selected = "";
+
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const rp = n => "Rp " + Number(n || 0).toLocaleString("en-US");
-const find = id => products.find(p => p.id === id);
-const pic = p => `<div class="pic">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}">` : esc(p.name)}</div>`;
-const card = (p, cls = "") => `<button class="card ${cls}" data-id="${esc(p.id)}">${pic(p)}<span class="label">${esc(p.category)}</span><b>${esc(p.name)}</b><span>${rp(p.price)}</span></button>`;
-const cats = [...new Set(products.map(p => p.category))];
-let bag = [], filter = "All";
-try { bag = JSON.parse(localStorage.getItem("zp-bag")) || []; } catch (e) {}
-bag = bag.filter(find);
+const find = id => data.products.find(p => p.id === id);
+const cats = () => [...new Set(data.products.map(p => p.category))];
 
-$("#heroPic").innerHTML = settings.heroImage ? `<img src="${esc(settings.heroImage)}" alt="">` : "ZENORA<br>PROJECT";
-const star = products.find(p => p.featured) || products[0];
-if (star) {
-  $("#big").innerHTML = card(star, "big");
-  $("#side").innerHTML = products.filter(p => p !== star).slice(0, 3).map(p => card(p)).join("");
+function art(p) {
+  if (p.image) return p.image;
+  const hue = 205 + [...p.name].reduce((s, c) => s + c.charCodeAt(0), 0) % 40;
+  return "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="hsl(${hue},45%,9%)"/><g fill="none" stroke="hsl(${hue},90%,62%)" stroke-width="3"><path d="M60 220C170 220 200 80 340 80"/><path d="M60 220H150M340 80H250" opacity=".4"/></g><g fill="#fff"><circle cx="60" cy="220" r="7"/><circle cx="340" cy="80" r="7"/></g></svg>`);
 }
-$("#cats").innerHTML = cats.map(c => {
-  const p = products.find(x => x.category === c && x.image);
-  return `<button class="card" data-cat="${esc(c)}">${pic({ name: c, image: p?.image })}<b>${esc(c)}</b><span class="muted">View plugins ↗</span></button>`;
-}).join("");
+const detail = p => `<img class="big" src="${esc(art(p))}" alt=""><p class="mono">${esc(p.category)}</p><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description)}</p><div class="row" style="justify-content:space-between;align-items:center"><b>${rp(p.price)}</b><button class="btn" data-add="${esc(p.id)}">${bag.includes(p.id) ? "In your bag" : "Add to bag"}</button></div>`;
 
-function shop() {
+function library() {
   const q = $("#search").value.toLowerCase();
-  $("#filters").innerHTML = ["All", ...cats].map(c => `<button data-filter="${esc(c)}" class="${c === filter ? "on" : ""}">${esc(c)}</button>`).join("");
-  $("#grid").innerHTML = products.filter(p => (filter === "All" || p.category === filter) && (p.name + p.description).toLowerCase().includes(q))
-    .map(p => card(p)).join("") || `<p class="muted">No plugins found.</p>`;
+  if (!cats().includes(filter)) filter = "All";
+  const shown = data.products.filter(p => (filter === "All" || p.category === filter) && (p.name + " " + p.description).toLowerCase().includes(q));
+  if (!shown.some(p => p.id === selected)) selected = shown[0]?.id || "";
+  $("#tabs").innerHTML = ["All", ...cats()].map(c => `<button data-filter="${esc(c)}" class="${c === filter ? "on" : ""}">${esc(c)}</button>`).join("");
+  $("#list").innerHTML = shown.map(p => `<button class="item ${p.id === selected ? "on" : ""}" data-id="${esc(p.id)}"><img class="thumb" src="${esc(art(p))}" alt=""><span><b>${esc(p.name)}</b><span class="muted">${esc(p.category)}</span></span><span>${rp(p.price)}</span></button>`).join("") || `<p class="muted">No plugins found.</p>`;
+  $("#inspector").innerHTML = selected ? detail(find(selected)) : "";
 }
 function drawBag() {
-  localStorage.setItem("zp-bag", JSON.stringify(bag));
+  bag = bag.filter(find);
+  write("zp9-bag", bag);
   $("#count").textContent = bag.length;
-  $("#items").innerHTML = bag.map(find).map(p => `<li>${esc(p.name)}<button class="link" data-remove="${esc(p.id)}">Remove</button></li>`).join("") || "<li>Your bag is empty.</li>";
-  $("#total").textContent = rp(bag.reduce((s, id) => s + Number(find(id).price), 0));
+  $("#items").innerHTML = bag.map(find).map(p => `<li>${esc(p.name)}<button data-remove="${esc(p.id)}">Remove</button></li>`).join("") || "<li>Your bag is empty.</li>";
+  $("#total").textContent = rp(bag.reduce((t, id) => t + Number(find(id).price), 0));
   $("#checkout").disabled = !bag.length;
+}
+function site() {
+  const s = data.settings;
+  $("#stage").innerHTML = s.heroImage ? `<img src="${esc(s.heroImage)}" alt="">` :
+    `<svg viewBox="0 0 400 300"><path d="M40 50V250H360M40 150H360M200 50V250" stroke="#1f232b" fill="none"/><path class="curve" d="M40 250C160 250 190 50 360 50" stroke="#3d7bff" stroke-width="3" fill="none"/><circle class="knob" r="9" fill="#fff"/></svg>`;
+  $("#mail").href = "mailto:" + s.email;
+  $("#social").innerHTML = [["Instagram", s.instagram], ["TikTok", s.tiktok]].filter(x => x[1].startsWith("https://"))
+    .map(x => `<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("");
+  drawBag();
+  library();
+}
+
+function save() {
+  $("#status").textContent = write("zp9-draft", { base: published, data }) ? "Draft saved." : "Draft could not be saved. Download index.html now.";
+}
+const field = (label, value, attr, type = "text") => `<label>${label}<input type="${type}" value="${esc(value)}" ${attr}></label>`;
+const upload = (src, key) => `<img class="big" src="${esc(src)}" alt=""><label>Change image<input type="file" accept="image/*" data-img="${key}"></label>`;
+function admin() {
+  const s = data.settings;
+  $("#settings").innerHTML = "<b>Store settings</b>" +
+    field("WhatsApp number (starts with 62)", s.whatsapp, 'data-s="whatsapp"') +
+    field("Email", s.email, 'data-s="email"') +
+    field("Instagram link", s.instagram, 'data-s="instagram"') +
+    field("TikTok link", s.tiktok, 'data-s="tiktok"') +
+    "<label>Hero image (empty = animated curve)</label>" + upload(s.heroImage || art({ name: "Hero", image: "" }), "hero");
+  $("#products").innerHTML = data.products.map((p, i) => `<div class="box">
+    ${upload(art(p), i)}
+    ${field("Name", p.name, `data-i="${i}" data-k="name"`)}
+    ${field("Software / category", p.category, `data-i="${i}" data-k="category"`)}
+    ${field("Price (Rp)", p.price, `data-i="${i}" data-k="price"`, "number")}
+    <label>Description<textarea rows="3" data-i="${i}" data-k="description">${esc(p.description)}</textarea></label>
+    <div class="row"><button class="line" data-del="${i}">Delete product</button></div></div>`).join("");
+}
+function route() {
+  const isAdmin = location.hash === "#admin";
+  $("#site").hidden = isAdmin;
+  $("#admin").hidden = !isAdmin;
+  if (isAdmin) { admin(); scrollTo(0, 0); } else site();
+}
+function shrink(file) {
+  return new Promise((done, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = fail;
+    img.src = url;
+  });
 }
 
 document.addEventListener("click", e => {
-  if (e.target.closest("nav a")) $("#nav").classList.remove("open");
   const b = e.target.closest("button");
   if (!b) return;
   const d = b.dataset;
   if (d.id) {
-    const p = find(d.id);
-    $("#info").innerHTML = `${pic(p)}<p class="label">${esc(p.category)}</p><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description)}</p><p>${rp(p.price)}</p><br><button class="btn" data-add="${esc(p.id)}">${bag.includes(p.id) ? "In your bag" : "Add to bag"}</button>`;
-    $("#detail").showModal();
+    selected = d.id;
+    library();
+    if (matchMedia("(max-width:800px)").matches) { $("#info").innerHTML = detail(find(d.id)); $("#detail").showModal(); }
   }
   if (d.add) { if (!bag.includes(d.add)) bag.push(d.add); b.textContent = "In your bag"; drawBag(); }
-  if (d.remove) { bag = bag.filter(x => x !== d.remove); drawBag(); }
-  if (d.filter) { filter = d.filter; shop(); }
-  if (d.cat) { filter = d.cat; shop(); $("#shop").scrollIntoView(); }
+  if (d.remove) { bag = bag.filter(x => x !== d.remove); drawBag(); library(); }
+  if (d.filter) { filter = d.filter; library(); }
+  if (d.del && confirm("Delete this product?")) { data.products.splice(Number(d.del), 1); save(); admin(); }
   if (b.id === "bagBtn") $("#bag").showModal();
-  if (b.id === "menu") $("#nav").classList.toggle("open");
-  if (b.id === "searchBtn") { $("#shop").scrollIntoView(); $("#search").focus({ preventScroll: true }); }
 });
-$("#search").oninput = shop;
+document.addEventListener("input", e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === "search") return library();
+  if (d.s) data.settings[d.s] = t.value.trim();
+  else if (d.k) data.products[d.i][d.k] = d.k === "price" ? Number(t.value) : t.value;
+  else return;
+  save();
+});
+document.addEventListener("change", async e => {
+  const t = e.target, key = t.dataset.img;
+  if (!key || !t.files[0]) return;
+  try {
+    const src = await shrink(t.files[0]);
+    if (key === "hero") data.settings.heroImage = src;
+    else data.products[key].image = src;
+    save(); admin();
+  } catch (err) { alert("This image could not be read. Try JPG or PNG."); }
+});
+$("#add").onclick = () => {
+  data.products.unshift({ id: "p" + Date.now(), name: "New product", category: "Cinema 4D", price: 0, description: "Describe your plugin.", image: "" });
+  save(); admin();
+};
+$("#publish").onclick = () => {
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const html = SOURCE.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  link.download = "index.html";
+  link.click();
+};
+$("#reset").onclick = () => {
+  if (confirm("Discard all unpublished changes?")) { localStorage.removeItem("zp9-draft"); location.reload(); }
+};
 $("#checkout").onclick = () => {
   const text = "Hello ZenoraProject, I would like to order:\n" + bag.map(id => "- " + find(id).name).join("\n") + "\nTotal: " + $("#total").textContent;
-  window.open(`https://wa.me/${encodeURIComponent(settings.whatsapp)}?text=${encodeURIComponent(text)}`, "_blank");
+  window.open(`https://wa.me/${encodeURIComponent(data.settings.whatsapp)}?text=${encodeURIComponent(text)}`, "_blank");
 };
-$("#mail").href = "mailto:" + settings.email;
-["instagram", "tiktok"].forEach(k => {
-  if (settings[k]?.startsWith("https://")) $("#social").insertAdjacentHTML("beforeend", `<a href="${esc(settings[k])}" target="_blank" rel="noopener">${k} ↗</a>`);
+addEventListener("hashchange", () => {
+  if (location.hash === "#admin" || !$("#admin").hidden) route();
 });
-const seen = new IntersectionObserver(list => list.forEach(x => x.isIntersecting && x.target.classList.add("show")));
-document.querySelectorAll(".reveal").forEach(el => seen.observe(el));
-shop(); drawBag();
+route();
 </script>
 </body>
 </html>
