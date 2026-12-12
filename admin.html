@@ -22,7 +22,7 @@ img{display:block;max-width:200px;border-radius:8px;margin-top:8px}
 <body>
 <h1>Store admin</h1>
 <p id="status"></p>
-<form id="login">
+<form id="login" method="post">
   <label>Email<input name="email" type="email" required></label>
   <label>Password<input name="password" type="password" required></label>
   <button class="main">Sign in</button>
@@ -33,6 +33,12 @@ img{display:block;max-width:200px;border-radius:8px;margin-top:8px}
   <div id="products"></div>
 </div>
 
+<script>
+document.getElementById("login").addEventListener("submit", e => e.preventDefault());
+window.addEventListener("error", e => {
+  document.getElementById("status").textContent = "Error: " + e.message;
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script>
