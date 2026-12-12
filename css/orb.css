@@ -3,24 +3,33 @@
 .orb i,.orb .warp,.orb .pop,.orb .core{position:absolute;pointer-events:none}
 .orb i{border-radius:50%}
 .orb .warp,.orb .pop{inset:0;display:grid;place-items:center}
-.orb .glow{width:90%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff50,#3d7bff00 66%);filter:blur(30px);translate:calc(var(--x,0)*50px) calc(var(--y,0)*50px);animation:breathe 6s ease-in-out infinite}
+
+/* Cahaya di belakang */
+.orb .glow{width:88%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff45,#3d7bff00 64%);filter:blur(26px);translate:calc(var(--x,0)*50px) calc(var(--y,0)*50px);animation:breathe 6s ease-in-out infinite}
 .orb .warp{translate:calc(var(--x,0)*40px) calc(var(--y,0)*40px);rotate:var(--ang,0rad);scale:var(--sx,1) var(--sy,1)}
 
-/* Badan bola: ukurannya lewat inset, jadi pasti terlihat dan bulat */
-.orb .core{inset:20%;border-radius:50%;overflow:hidden;isolation:isolate;background:radial-gradient(circle at 50% 60%,#16307a,#070c24 75%);box-shadow:0 0 0 1px #6f93ff33,0 0 80px #3d7bff66,0 0 160px #3d7bff2e,inset 0 -30px 60px #00000080,inset 0 0 36px #ffffff26;animation:float 8s ease-in-out infinite}
-.orb .core::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 22%,#ffffff66,#ffffff00 38%)}
-.orb .core i{filter:blur(22px);mix-blend-mode:screen}
-.orb .core .a{width:85%;height:85%;left:-12%;top:-8%;background:#3d7bff;animation:d1 9s ease-in-out infinite}
-.orb .core .b{width:75%;height:75%;right:-16%;bottom:-12%;background:#8a5cff;animation:d2 11s ease-in-out infinite}
-.orb .core .c{width:55%;height:55%;left:24%;top:28%;background:#5fd8ff;animation:d3 7s ease-in-out infinite}
+/* Denyut cincin tipis dari bola */
+.orb::before,.orb::after{content:"";position:absolute;inset:19%;border-radius:50%;border:1px solid #7fa2ff;opacity:0;pointer-events:none;animation:halo 5s ease-out infinite}
+.orb::after{animation-delay:2.5s}
 
+/* Badan bola: tepi tegas, isi gradien cair yang berputar */
+.orb .core{inset:19%;border-radius:50%;overflow:hidden;isolation:isolate;background:#050a1f;filter:saturate(1.3);box-shadow:0 0 0 1px #8fadff55,0 0 70px #3d7bff66,0 0 150px #3d7bff2e,inset 0 -34px 60px #00000090,inset 0 0 30px #ffffff30;animation:float 8s ease-in-out infinite}
+.orb .core i{border-radius:0;filter:blur(9px)}
+.orb .core .a{width:170%;height:170%;left:-35%;top:-35%;background:conic-gradient(from 0deg,#3d7bff,#7a5cff,#5fd8ff,#1b3a9c,#3d7bff);animation:orbspin 16s linear infinite}
+.orb .core .b{width:150%;height:150%;left:-25%;top:-25%;background:conic-gradient(from 120deg,#00000000 0 30%,#9ad7ff 45%,#00000000 60% 100%);mix-blend-mode:screen;opacity:.85;animation:orbspin 10s linear infinite reverse}
+.orb .core .c{width:60%;height:60%;left:20%;top:24%;border-radius:50%;background:#8fe7ff;filter:blur(24px);mix-blend-mode:screen;opacity:.75;animation:d3 7s ease-in-out infinite}
+/* Kilau kaca di atas dan pantulan di bawah */
+.orb .core::after{content:"";position:absolute;inset:0;border-radius:50%;z-index:2;background:radial-gradient(circle at 30% 20%,#ffffffa0,#ffffff00 32%),radial-gradient(circle at 70% 92%,#9dc3ff55,#9dc3ff00 34%)}
+
+/* Efek klik: riak air + goyang (tidak diubah) */
 .orb .pop.jelly{animation:jelly .9s ease-out}
 .orb .drop{width:0;height:0;border:1.5px solid #9db8ff;opacity:0;translate:-50% -50%;box-shadow:0 0 22px #3d7bff66,inset 0 0 16px #3d7bff44;animation:drop 1.6s cubic-bezier(.15,.6,.3,1) forwards}
+
+@keyframes orbspin{to{rotate:360deg}}
 @keyframes breathe{50%{scale:1.1}}
-@keyframes float{50%{scale:1.04}}
-@keyframes d1{0%,100%{translate:0 0}50%{translate:30% 20%}}
-@keyframes d2{0%,100%{translate:0 0}50%{translate:-32% -24%}}
-@keyframes d3{0%,100%{translate:0 0}33%{translate:-26% 28%}66%{translate:24% -20%}}
+@keyframes float{50%{scale:1.035}}
+@keyframes halo{0%{scale:1;opacity:.45}100%{scale:1.55;opacity:0}}
+@keyframes d3{0%,100%{translate:0 0}33%{translate:-30% 26%}66%{translate:26% -22%}}
 @keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.88,1.1)}48%{transform:scale(1.09,.93)}72%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
 @keyframes drop{0%{width:0;height:0;opacity:.9}100%{width:300px;height:300px;opacity:0}}
-@media(prefers-reduced-motion:reduce){.orb *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.orb,.orb *,.orb::before,.orb::after{animation:none!important}}
