@@ -1,60 +1,100 @@
 (() => {
-  // Ganti selector ini kalau class bola di store.js berbeda
-  const SEL = '.orb, #orb, .hero-orb, [data-orb]';
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // ====== SESUAIKAN JIKA PERLU ======
+  const HERO  = '#hero, .hero, header.hero, main > section:first-of-type, body > section:first-of-type';
+  const OLD   = '.orb, #orb, .hero-orb, [data-orb]';   // bola lama (akan disembunyikan)
+  const COLOR = '#3d7bff';
+  // ==================================
 
-  const K = .08, D = .82, MAX = .45, MOVE = 24;   // kekenyalan, redam, tarikan, geser
-  const S = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, pull: false, run: false };
-  let el = null;
-  const get = () => {
-    if (!el || !el.isConnected) {
-      el = document.querySelector(SEL);
-      if (el) el.style.touchAction = 'none';
-    }
-    return el;
-  };
-  const clamp = v => Math.max(-1, Math.min(1, v));
+  const hero = document.querySelector(HERO);
+  if (!hero) return;
+  if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const old = document.querySelector(OLD);
+  if (old) old.style.visibility = 'hidden';
 
-  function aim(e) {
-    const o = get(); if (!o) return;
-    const r = o.getBoundingClientRect();
-    const cx = r.left + r.width / 2 - S.x * MOVE;
-    const cy = r.top + r.height / 2 - S.y * MOVE;
-    const k = S.pull ? 1.8 : 1;
-    S.tx = clamp((e.clientX - cx) / (innerWidth * .5) * k);
-    S.ty = clamp((e.clientY - cy) / (innerHeight * .5) * k);
-    start();
-  }
-  function rest() { S.tx = 0; S.ty = 0; start(); }
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0;filter:drop-shadow(0 0 48px rgba(61,123,255,.35))';
+  svg.innerHTML =
+    '<defs><filter id="zgoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">' +
+    '<feGaussianBlur in="SourceGraphic" stdDeviation="13"/>' +
+    '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -13"/></filter></defs>' +
+    '<g filter="url(#zgoo)" fill="' + COLOR + '"></g>';
+  hero.insertBefore(svg, hero.firstChild);
+  const g = svg.querySelector('g');
 
-  function tick() {
-    const o = get(); if (!o) { S.run = false; return; }
-    S.vx += (S.tx - S.x) * K;  S.vy += (S.ty - S.y) * K;
-    S.vx *= D;  S.vy *= D;
-    S.x += S.vx;  S.y += S.vy;
-
-    const m = Math.min(1.4, Math.hypot(S.x, S.y));
-    const a = Math.atan2(S.y, S.x);
-    o.style.translate = `${S.x * MOVE}px ${S.y * MOVE}px`;
-    o.style.rotate = `${a}rad`;
-    o.style.scale = `${1 + m * MAX} ${1 - m * MAX * .4}`;
-
-    const idle = Math.abs(S.vx) + Math.abs(S.vy) + Math.abs(S.tx - S.x) + Math.abs(S.ty - S.y) < .002;
-    if (idle && !S.tx && !S.ty) { S.run = false; return; }
-    requestAnimationFrame(tick);
-  }
-  function start() { if (!S.run) { S.run = true; requestAnimationFrame(tick); } }
-
-  addEventListener('pointermove', aim, { passive: true });
-  addEventListener('pointerdown', e => {
-    const o = get();
-    if (o && e.target.closest && e.target.closest(SEL)) {
-      S.pull = true;
-      try { o.setPointerCapture(e.pointerId); } catch (_) {}
-      aim(e);
-    }
+  // bola: [radius, posisi sepanjang tarikan, kekakuan pegas]
+  const DEF = [[1, 0, .0], [.5, .34, .10], [.38, .66, .075], [.66, 1, .055]];
+  const B = DEF.map(d => {
+    const c = document.createElementNS(NS, 'circle');
+    g.appendChild(c);
+    return { c, rk: d[0], at: d[1], k: d[2], x: 0, y: 0, vx: 0, vy: 0, init: false };
   });
-  addEventListener('pointerup', () => { S.pull = false; rest(); });
-  addEventListener('pointercancel', () => { S.pull = false; rest(); });
-  document.addEventListener('mouseleave', rest);
+
+  const P = { x: 0, y: 0, on: false };
+  let pulse = 0, t = 0, visible = true;
+
+  function geom() {
+    const h = hero.getBoundingClientRect();
+    let cx, cy, R;
+    const o = old && old.getBoundingClientRect();
+    if (o && o.width > 20) { cx = o.left - h.left + o.width / 2; cy = o.top - h.top + o.height / 2; R = o.width / 2; }
+    else { cx = h.width * .68; cy = h.height * .5; R = Math.min(h.width, h.height) * .2; }
+    R = Math.max(60, Math.min(R, 220));
+    return { h, cx, cy, R };
+  }
+
+  function frame() {
+    requestAnimationFrame(frame);
+    if (!visible) return;
+    t += .016;
+    const { h, cx, cy, R } = geom();
+    const breathe = 1 + Math.sin(t * 1.3) * .03;
+
+    let dx = 0, dy = 0, dist = 0, reach = 0;
+    if (P.on && !reduce) {
+      dx = P.x - h.left - cx; dy = P.y - h.top - cy;
+      dist = Math.hypot(dx, dy) || 1;
+      reach = Math.min(Math.max(dist - R * .6, 0), R * 3.4);   // batas tarikan
+    }
+    const ux = dx / (dist || 1), uy = dy / (dist || 1);
+    const nx = -uy, ny = ux;                                   // arah tegak lurus (untuk gelombang)
+    pulse *= .92;
+
+    B.forEach((b, i) => {
+      const r = R * b.rk * breathe * (1 + pulse * .22 * (i === B.length - 1 ? 1 : .4));
+      let tx = cx, ty = cy;
+      if (i === 0) { tx += ux * Math.min(reach, R) * .12; ty += uy * Math.min(reach, R) * .12; }
+      else {
+        const wob = Math.sin(t * 3 + i * 1.7) * R * .06 * (reach / (R * 3.4));
+        tx += ux * reach * b.at + nx * wob;
+        ty += uy * reach * b.at + ny * wob;
+      }
+      if (!b.init) { b.x = cx; b.y = cy; b.init = true; }
+      if (i === 0) { b.x += (tx - b.x) * .12; b.y += (ty - b.y) * .12; }
+      else {
+        b.vx = (b.vx + (tx - b.x) * b.k) * .80;
+        b.vy = (b.vy + (ty - b.y) * b.k) * .80;
+        b.x += b.vx; b.y += b.vy;
+      }
+      b.c.setAttribute('cx', b.x.toFixed(1));
+      b.c.setAttribute('cy', b.y.toFixed(1));
+      b.c.setAttribute('r', r.toFixed(1));
+    });
+  }
+
+  const move = e => { P.x = e.clientX; P.y = e.clientY; P.on = true; };
+  addEventListener('pointermove', move, { passive: true });
+  addEventListener('pointerdown', e => {
+    move(e);
+    const h = hero.getBoundingClientRect();
+    if (e.clientY >= h.top && e.clientY <= h.bottom) pulse = 1;   // klik = membal
+  }, { passive: true });
+  addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') P.on = false; });
+  addEventListener('pointercancel', () => { P.on = false; });
+  document.addEventListener('mouseleave', () => { P.on = false; });
+
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
+  frame();
 })();
