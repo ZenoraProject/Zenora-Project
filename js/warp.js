@@ -6,7 +6,8 @@
   // ==================================
 
   const hero = document.querySelector(HERO);
-  if (!hero) return;
+  console.log('warp v3 aktif');
+if (!hero) { console.warn('warp: hero tidak ketemu, ubah HERO di atas file'); return; }
   if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const old = document.querySelector(OLD);
