@@ -68,6 +68,23 @@ function iconOf(c) {
 }
 const icon = c => `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[iconOf(c)]}</svg></span>`;
 
+// Menu: urutan dari admin (settings.nav_order); yang belum disebut ditambahkan di belakang
+const NAV = {
+  home:    ['/',        'Home',    'nav_home'],
+  plugins: ['/plugins', 'Plugins', 'nav_plugins'],
+  faq:     ['/faq',     'FAQ',     'nav_faq'],
+  contact: ['/contact', 'Contact', 'nav_contact']
+};
+function navKeys() {
+  const out = [], seen = new Set();
+  for (const raw of String(text.nav_order || '').split(',')) {
+    const k = raw.trim();
+    if (NAV[k] && !seen.has(k)) { seen.add(k); out.push(k); }
+  }
+  for (const k in NAV) if (!seen.has(k)) out.push(k);
+  return out;
+}
+
 // Bagian halaman utama: urutan, tampil/sembunyi, dan layout diatur dari admin
 const SECTIONS = ['hero','cats','latest','about','cta'];
 function sections() {
@@ -150,11 +167,25 @@ function product(p) {
   ${videos('Demo', p.demo_videos)}${videos('Tutorial', p.tutorial_videos)}
   ${more.length ? `<div class="head"><h2>More like this</h2></div><div class="grid">${more.map(card).join('')}</div>` : ''}</section>`;
 }
+
+// FAQ: dari admin (settings.faq, JSON [{q,a}]); kosong atau rusak = FAQ bawaan
+const DEF_FAQ = [
+  {q:'How do I order?', a:'Add plugins to your bag, then check out through WhatsApp.'},
+  {q:'How do I receive my plugin?', a:'We share your files and setup notes in the WhatsApp chat.'},
+  {q:'Which Cinema 4D versions are supported?', a:'Each plugin page lists the versions it works with.'},
+  {q:'Can you build a custom tool?', a:'Yes, tell us about your workflow.'}
+];
+function faqList() {
+  try {
+    const v = JSON.parse(text.faq || '[]');
+    const l = Array.isArray(v) ? v.filter(x => x && x.q) : [];
+    if (l.length) return l;
+  } catch (e) {}
+  return DEF_FAQ;
+}
 const faq = () => `<section class="page"><h1>FAQ</h1><div style="margin-top:28px">
-  <details open><summary>How do I order?</summary><p class="mute">Add plugins to your bag, then check out through WhatsApp.</p></details>
-  <details><summary>How do I receive my plugin?</summary><p class="mute">We share your files and setup notes in the WhatsApp chat.</p></details>
-  <details><summary>Which Cinema 4D versions are supported?</summary><p class="mute">Each plugin page lists the versions it works with.</p></details>
-  <details><summary>Can you build a custom tool?</summary><p class="mute">Yes, tell us about your workflow.</p></details></div>${cta()}</section>`;
+  ${faqList().map((f,i) => `<details${i ? '' : ' open'}><summary>${esc(f.q)}</summary><p class="mute" style="white-space:pre-line">${esc(f.a)}</p></details>`).join('')}</div>${cta()}</section>`;
+
 // Teks kecil di bawah nama kontak, diambil dari link
 function handle(url) {
   if (/^(mailto|tel):/i.test(url)) return url.replace(/^\w+:/,'').split('?')[0];
@@ -181,13 +212,11 @@ function render() {
   else if (a === 'contact') { html = contact(); title = 'Contact'; }
   $('#view').innerHTML = html || '<section class="page"><h1>Not found</h1><p class="mute">This page does not exist.</p><a class="btn" href="/plugins" data-link>Browse plugins</a></section>';
   document.title = (title ? title + ' | ' : '') + 'ZenoraProject';
-  const names = {'/':'nav_home','/plugins':'nav_plugins','/faq':'nav_faq','/contact':'nav_contact'};
   $('.logo').innerHTML = esc(T('brand','ZENORA')) + '<b>.</b>';
-  document.querySelectorAll('#nav a').forEach(l => {
-    const h = l.getAttribute('href');
-    l.dataset.def = l.dataset.def || l.textContent; l.textContent = T(names[h], l.dataset.def);
-    l.classList.toggle('on', h === '/' ? !a : path.startsWith(h));
-  });
+  $('#nav').innerHTML = navKeys().map(k => {
+    const [h, d, t] = NAV[k], on = h === '/' ? !a : path.startsWith(h);
+    return `<a href="${h}" data-link${on ? ' class="on"' : ''}>${esc(T(t, d))}</a>`;
+  }).join('');
   $('#footer').innerHTML = footer();
   drawBag();
 }
@@ -263,7 +292,7 @@ async function start() {
   }
   render();
 }
-// Reaksi kursor di gambar utama
+// Reaksi kursor di gambar utama (hanya untuk bola, bukan foto)
 const aim = {x:0,y:0}, now = {x:0,y:0};
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let running = false;
@@ -281,7 +310,7 @@ function follow() {
 }
 function track(x, y) {
   const frame = $('.react');
-  if (!frame || calm.matches) return;
+  if (!frame || frame.classList.contains('frame') || calm.matches) return;
   const r = frame.closest('.hero').getBoundingClientRect(), inside = x !== null && y >= r.top && y <= r.bottom;
   aim.x = inside ? (x - r.left) / r.width * 2 - 1 : 0;
   aim.y = inside ? (y - r.top) / r.height * 2 - 1 : 0;
