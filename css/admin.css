@@ -149,4 +149,25 @@ textarea{resize:vertical}
 .pagebar button{font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#a0a0a0;cursor:pointer}
 .pagebar button.on{background:#fff;color:#000;border-color:#fff}
 .pg-note{margin:18px 0 0;font-size:12px;color:#777}
+.pagebar{display:flex;gap:6px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:#050505;position:sticky;top:0;z-index:5}
+.pagebar button{font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#a0a0a0;cursor:pointer;transition:all .2s}
+.pagebar button.on{background:#fff;color:#000;border-color:#fff}
+.pg-note{margin:18px 0 0;font-size:12px;color:#777}
+@keyframes pgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#app main > div:not([hidden]){animation:pgIn .25s ease both}
+.site.fade > :not(.pagebar){animation:pgIn .28s ease both}
+.nlw{display:inline-block;cursor:grab}
+.nlw:active{cursor:grabbing}
+.fq{cursor:pointer}
+.fq.sel{outline:1px solid #3d7bff;outline-offset:-1px}
+.addq{margin-top:12px;font:inherit;font-size:12px;padding:8px 14px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);background:transparent;color:#a0a0a0;cursor:pointer}
+.addq:hover{color:#fff;border-color:#fff}
+.s-footer{padding:28px 22px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.sf-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:24px 28px;align-items:start}
+.sf-grid > div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sf-grid .fh{font-weight:600;color:#fff;margin-bottom:4px}
+.sf-grid > div > span{font-size:12px;color:#8a8a8a}
+.sf-brand .dim{max-width:30ch}
+.sf-bot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#777}
+@media (max-width:700px){.sf-grid{grid-template-columns:1fr 1fr}.sf-brand{grid-column:1/-1}}
 @media(max-width:900px){.ed{grid-template-columns:1fr}.insp{position:static}.sf-grid{grid-template-columns:1fr 1fr}}
