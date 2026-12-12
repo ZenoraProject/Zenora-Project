@@ -46,12 +46,17 @@ section{margin-top:28px;animation:up .4s ease both}
 .badge{font-size:11px;color:var(--mute);font-weight:400}
 .note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;overflow-wrap:anywhere}
 #shade{position:fixed;inset:0;background:#000a;z-index:3}
-#panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--card);border-left:1px solid var(--line);padding:24px;overflow:auto;z-index:4;animation:in .3s ease}
-.row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}.row .primary{margin-left:auto}
+#panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 32px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px #000c;z-index:4;animation:pop .2s ease}
+#panel h2{padding:20px 24px 14px;border-bottom:1px solid var(--line);letter-spacing:-.02em}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:4px 24px 20px;overflow:auto}
+.f{grid-column:1/-1;min-width:0}.f.half{grid-column:span 1}
+textarea{resize:vertical}
+@media(max-width:520px){.f.half{grid-column:1/-1}}
+.row{display:flex;gap:10px;padding:14px 24px;border-top:1px solid var(--line);flex-wrap:wrap}.row .primary{margin-left:auto}
 .check{display:flex;gap:8px;align-items:center;margin-top:16px}.check input{width:auto}
 #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:5;max-width:90%}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
-@keyframes in{from{transform:translateX(100%)}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-47%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -227,15 +232,16 @@ $('textForm').onsubmit = async e => {
 function openPanel(t, item, category){
   table = t; editing = item;
   const fields = FIELDS[t].filter(f => !item || f in item);
-  $('panel').innerHTML = `<h2>${item?'Edit':'Tambah'} ${WHAT[t]}</h2>` + fields.map(f => {
+  $('panel').innerHTML = `<h2>${item?'Edit':'Tambah'} ${WHAT[t]}</h2><div class="fields">` + fields.map(f => {
+    const box = html => `<div class="f${['category','price','version','compatibility'].includes(f)?' half':''}">${html}</div>`;
     let v = item ? item[f] : (f==='category' ? category : f==='active' ? true : '');
     if (Array.isArray(v)) v = v.join('\n');
-    if (f==='active') return `<label class="check"><input type="checkbox" name="${f}" ${v!==false?'checked':''}> ${LABEL[f]}</label>`;
+    if (f==='active') return box(`<label class="check"><input type="checkbox" name="${f}" ${v!==false?'checked':''}> ${LABEL[f]}</label>`);
     const head = `<label for="f_${f}">${LABEL[f]}</label>`;
-    if (f==='category') return head + `<select id="f_${f}" name="${f}" required><option value="">Pilih...</option>${catNames().map(c => `<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
-    if (f==='description' || f==='features') return head + `<textarea id="f_${f}" name="${f}" rows="4">${esc(v)}</textarea>`;
-    return head + `<input id="f_${f}" name="${f}" value="${esc(v)}" ${f==='price'?'type="number" min="0"':''} ${f==='name'||f==='label'||f==='url'?'required':''} ${f==='url'?'placeholder="https://instagram.com/..."':''}>`;
-  }).join('') + '<div class="row"><button type="button" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>';
+    if (f==='category') return box(head + `<select id="f_${f}" name="${f}" required><option value="">Pilih...</option>${catNames().map(c => `<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`);
+    if (f==='description' || f==='features') return box(head + `<textarea id="f_${f}" name="${f}" rows="3">${esc(v)}</textarea>`);
+    return box(head + `<input id="f_${f}" name="${f}" value="${esc(v)}" ${f==='price'?'type="number" min="0"':''} ${f==='name'||f==='label'||f==='url'?'required':''} ${f==='url'?'placeholder="https://instagram.com/..."':''}>`);
+  }).join('') + '</div><div class="row"><button type="button" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>';
   $('panel').hidden = $('shade').hidden = false;
   $('cancel').onclick = closePanel;
 }
