@@ -1,2 +1,2 @@
-const SUPABASE_URL = "https://project-zenora.vercel.app/";
-const SUPABASE_KEY = "TEMPEL_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://XXXX.supabase.co";
+const SUPABASE_KEY = "sb_publishable_XXXX";
