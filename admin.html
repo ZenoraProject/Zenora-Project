@@ -3,82 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>ZenoraProject Admin</title>
+<title>ZenoraProject | Plugins for creative workflows</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0 auto;max-width:760px;padding:16px;background:#060607;color:#f2f2f3;font:15px/1.5 system-ui,sans-serif}
-input,textarea,button{font:inherit;color:inherit;background:#0d0e11;border:1px solid #2a2d35;border-radius:10px;padding:10px}
-input,textarea{width:100%}
-input[type=checkbox]{width:auto}
-button{cursor:pointer}
-label{display:block;margin-top:10px;color:#8a8d96;font-size:13px}
-.box{border:1px solid #1d1f25;border-radius:16px;padding:16px;margin-top:16px}
-img{display:block;max-width:180px;border-radius:10px;margin:6px 0}
-.bar{position:sticky;top:0;display:flex;gap:8px;flex-wrap:wrap;background:#060607;padding:10px 0}
-.main{background:#3d7bff;border-color:#3d7bff}
+:root{--bg:#060607;--card:#0d0e11;--line:#1d1f25;--text:#f2f2f3;--muted:#8a8d96;--blue:#3d7bff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.65 Inter,"Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+section,#top{scroll-margin-top:90px}
+.wrap{width:min(1080px,100% - 32px);margin-inline:auto}
+.muted{color:var(--muted)}
+.label{display:block;color:var(--muted);font-size:11px;letter-spacing:.2em;text-transform:uppercase}
+.notice{text-align:center;font-size:12px;padding:7px;background:#0b1430;color:#b9ccff}
+header{position:sticky;top:10px;z-index:5;margin-top:10px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:13px 24px;border:1px solid var(--line);border-radius:32px;background:#0d0e11}
+.logo{font-weight:800}.logo i,em{color:var(--blue);font-style:normal}
+em{font-family:Georgia,serif;font-style:italic;font-weight:400}
+nav{display:flex;gap:26px;font-size:14px}
+nav a{color:var(--muted)}nav a:hover{color:var(--text)}
+.icons{display:flex;gap:16px;font-size:14px}
+#menu{display:none}
+h1{font-size:clamp(40px,6vw,68px);line-height:1.08;letter-spacing:-.04em;margin:18px 0}
+h2{font-size:clamp(28px,4.5vw,42px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 12px}
+.btn{display:inline-block;padding:11px 22px;border:1px solid var(--text);border-radius:99px;background:var(--text);color:var(--bg);font-size:14px;font-weight:600;transition:.3s}
+.btn:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.ghost{background:none;color:var(--text);border-color:#33363f}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+section{padding-block:64px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.pic{position:relative;width:100%;aspect-ratio:1;overflow:hidden;border-radius:16px;background:#111319}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-pic{aspect-ratio:4/3;border:1px solid #2b2f39;border-radius:28px;box-shadow:0 50px 100px -50px #3d7bff99;animation:float 8s ease-in-out infinite}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.box{padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;align-items:start}
+.side{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:24px}
+.card{display:block;width:100%;text-align:left;padding:10px 10px 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);transition:.35s}
+.card:hover{border-color:var(--blue);transform:translateY(-4px)}
+.card b{display:block;margin-top:2px}
+.card .pic{margin-bottom:12px}
+.side .card:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:40% 1fr;gap:16px;align-items:center;padding:10px}
+.side .card:nth-child(3) .pic{margin:0;aspect-ratio:4/3}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.tools input,.tools button{padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14px}
+.tools .on{border-color:var(--blue)}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer}
+.center{text-align:center}.center p{max-width:560px;margin:12px auto}.center .row{justify-content:center}
+footer{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;padding-block:44px;border-top:1px solid var(--line);font-size:14px}
+footer a{display:block;color:var(--muted)}
+dialog{margin:auto;width:min(420px,100% - 24px);padding:22px;border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--text)}
+dialog::backdrop{background:#000c}
+dialog form{text-align:right}
+dialog .pic{aspect-ratio:4/3;margin:12px 0}
+li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);list-style:none}
+.reveal{opacity:0;transform:translateY(16px);transition:.7s}.reveal.show{opacity:1;transform:none}
+#admin{max-width:720px;padding-block:24px}
+#admin input:not([type=checkbox]),#admin textarea{width:100%;padding:10px;border:1px solid #2a2d35;border-radius:10px;background:var(--bg)}
+#admin label{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
+#admin .box{margin-top:16px}
+#admin .pic{max-width:200px;margin:8px 0}
+.abar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;background:var(--bg)}
+.small{padding:8px 14px;border:1px solid #33363f;border-radius:99px;font-size:13px}
+@keyframes float{50%{translate:0 -10px}}
+@media(max-width:800px){
+  #menu{display:block}
+  nav{display:none;width:100%;flex-direction:column;gap:10px;order:3}
+  nav.open{display:flex}
+  .split,.feature,.three{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .side{gap:10px}
+  section{padding-block:40px}
+  footer{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<h1>Store admin</h1>
-<div class="bar">
-  <button id="add">+ Add product</button>
-  <button id="preview">Preview</button>
-  <button id="download" class="main">Download data.js</button>
-  <button id="reset">Reset draft</button>
-</div>
-<p id="status"></p>
-<div id="settings" class="box"></div>
-<div id="list"></div>
 
-<script src="data.js"></script>
+<div id="site">
+<div class="notice" id="notice">✦ Simple tools for precise work ✦</div>
+<header class="wrap"><div class="bar">
+  <a href="#top" class="logo">ZENORA<i>.</i></a>
+  <nav id="nav"><a href="#top">Home</a><a href="#shop">Shop</a><a href="#story">Our Story</a><a href="#faq">FAQ</a><a href="#journal">Journal</a><a href="#contact">Contact</a></nav>
+  <div class="icons"><button id="searchBtn">Search</button><button id="bagBtn">Bag (<span id="count">0</span>)</button><button id="menu">Menu</button></div>
+</div></header>
+
+<main class="wrap" id="top">
+<section class="split">
+  <div>
+    <span class="label">✦ Your creative toolkit</span>
+    <h1>Small tools.<br>Big results.<br>Made for your <em>workflow.</em></h1>
+    <p class="muted">Thoughtful plugins that take the repetitive work out of your creative day.</p>
+    <div class="row"><a class="btn" href="#shop">Shop the collection ↗</a><a class="btn ghost" href="#story">Our story</a></div>
+  </div>
+  <div id="hero"></div>
+</section>
+
+<div class="three reveal">
+  <div class="box"><b>Precise</b><p class="muted">Focused features</p></div>
+  <div class="box"><b>Simple</b><p class="muted">Clean interface</p></div>
+  <div class="box"><b>Practical</b><p class="muted">Made for daily work</p></div>
+</div>
+
+<section class="reveal">
+  <span class="label">01 / Chosen for you</span>
+  <h2>A focused collection<br>to create with.</h2>
+  <div class="feature"><div id="big"></div><div class="side" id="side"></div></div>
+</section>
+
+<section class="reveal">
+  <span class="label">02 / Find your software</span>
+  <h2>Pick your<br>kind of workflow.</h2>
+  <div class="grid" id="cats"></div>
+</section>
+
+<section id="shop">
+  <span class="label">Shop</span><h2>All plugins</h2>
+  <div class="tools"><input id="search" type="search" placeholder="Search plugins"><div id="filters" class="tools" style="margin:0"></div></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="story" class="reveal">
+  <div class="box split">
+    <div>
+      <span class="label">03 / The idea behind it</span>
+      <h2>More than just<br>another plugin.</h2>
+      <p class="muted">Good tools stay out of the way. We build small, clear plugins so you can spend more time creating.</p>
+      <div class="row"><a class="btn" href="#contact">Work with us ↗</a></div>
+    </div>
+    <div id="storyPic"></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="center"><span class="label">04 / Simple steps</span><h2>Your short<br>shopping journey.</h2></div>
+  <div class="three" style="margin-top:24px">
+    <div class="box"><b>01 Find your plugin</b><p class="muted">Browse by software and read the details.</p></div>
+    <div class="box"><b>02 Add to bag</b><p class="muted">Save the tools you want.</p></div>
+    <div class="box"><b>03 Send your order</b><p class="muted">Review your bag and message us on WhatsApp.</p></div>
+  </div>
+</section>
+
+<section id="faq" class="reveal">
+  <span class="label">FAQ</span><h2>Good to know</h2>
+  <details><summary>How do I order?</summary><p class="muted">Add plugins to your bag, then check out via WhatsApp.</p></details>
+  <details><summary>Which software is supported?</summary><p class="muted">Each product shows the software it is made for.</p></details>
+  <details><summary>How will I receive my files?</summary><p class="muted">We share the delivery details in the WhatsApp chat.</p></details>
+</section>
+
+<section id="journal" class="reveal">
+  <span class="label">Journal</span><h2>Notes from the studio</h2>
+  <div class="three">
+    <div class="box"><b>Cleaner scenes</b><p class="muted">Name objects early and group them by purpose.</p></div>
+    <div class="box"><b>Repeat less</b><p class="muted">If you do a task three times, consider automating it.</p></div>
+    <div class="box"><b>Keep versions</b><p class="muted">Save a new version before any big change.</p></div>
+  </div>
+</section>
+
+<section id="contact" class="center reveal">
+  <h2>A little studio,<br>built for <em>creators.</em></h2>
+  <p class="muted">Need a custom plugin? Tell us about your workflow.</p>
+  <div class="row"><a class="btn" id="mail">Contact us</a></div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div><span class="logo">ZENORA<i>.</i></span><p class="muted">Plugins for creative workflows.<br>© 2026 ZenoraProject</p></div>
+  <div><b>Explore</b><a href="#shop">Shop all</a><a href="#journal">Journal</a></div>
+  <div><b>Help</b><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#admin">Admin</a></div>
+  <div id="social"></div>
+</footer>
+
+<dialog id="detail"><form method="dialog"><button>Close</button></form><div id="info"></div></dialog>
+<dialog id="bag"><form method="dialog"><button>Close</button></form>
+  <h3>Your bag</h3><ul id="items"></ul><p>Total: <b id="total"></b></p>
+  <div class="row"><button class="btn" id="checkout">Checkout via WhatsApp</button></div>
+</dialog>
+</div>
+
+<div id="admin" class="wrap" hidden>
+  <h2>Store admin</h2>
+  <div class="abar">
+    <button class="small" id="add">+ Add product</button>
+    <a class="small" href="#top">Preview store</a>
+    <button class="btn" id="publish">Download index.html</button>
+    <button class="small" id="reset">Reset changes</button>
+  </div>
+  <p class="muted" id="status">Changes are saved as a draft in this browser.</p>
+  <div id="settings" class="box"></div>
+  <div id="list"></div>
+</div>
+
+<script id="data" type="application/json">
+{"settings":{"whatsapp":"620000000000","email":"hello@example.com","instagram":"https://example.com/instagram","tiktok":"https://example.com/tiktok","heroImage":""},
+"products":[
+{"id":"p1","name":"Rig Helper","category":"Cinema 4D","price":250000,"description":"Dummy description for this plugin.","image":"","featured":true},
+{"id":"p2","name":"Scene Cleaner","category":"Cinema 4D","price":150000,"description":"Dummy description for this plugin.","image":"","featured":false},
+{"id":"p3","name":"Ease Kit","category":"After Effects","price":100000,"description":"Dummy description for this plugin.","image":"","featured":false},
+{"id":"p4","name":"Text Motion","category":"After Effects","price":120000,"description":"Dummy description for this plugin.","image":"","featured":false},
+{"id":"p5","name":"Mesh Tool","category":"Blender","price":175000,"description":"Dummy description for this plugin.","image":"","featured":false},
+{"id":"p6","name":"UV Buddy","category":"Blender","price":90000,"description":"Dummy description for this plugin.","image":"","featured":false}
+]}
+</script>
+
 <script>
+const SOURCE = "<!doctype html>\n" + document.documentElement.outerHTML;
 const $ = s => document.querySelector(s);
-let data = structuredClone(window.STORE);
-try { data = JSON.parse(localStorage.getItem("zp-draft")) || data; } catch (e) {}
+const published = JSON.stringify(JSON.parse($("#data").textContent));
+let data = JSON.parse(published), bag = [], filter = "All";
+try {
+  const draft = JSON.parse(localStorage.getItem("zp7-draft"));
+  if (draft && draft.base === published) data = draft.data;
+} catch (e) {}
+try { bag = JSON.parse(localStorage.getItem("zp7-bag")) || []; } catch (e) {}
+
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const rp = n => "Rp " + Number(n || 0).toLocaleString("en-US");
+const find = id => data.products.find(p => p.id === id);
+const dummy = name => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><rect width="400" height="400" fill="#0b0f1c"/><circle cx="200" cy="430" r="230" fill="#16306e"/><circle cx="200" cy="450" r="170" fill="#2452b8"/><text x="200" y="190" fill="#fff" font-family="sans-serif" font-size="30" text-anchor="middle">${esc(name)}</text></svg>`);
+const pic = (src, name, cls = "") => `<div class="pic ${cls}"><img src="${esc(src || dummy(name))}" alt="${esc(name)}"></div>`;
+const card = p => `<button class="card" data-id="${esc(p.id)}">${pic(p.image, p.name)}<span><span class="label">${esc(p.category)}</span><b>${esc(p.name)}</b><span class="muted">${rp(p.price)}</span></span></button>`;
+const cats = () => [...new Set(data.products.map(p => p.category))];
+
+function store() {
+  const { settings: s, products } = data;
+  bag = bag.filter(find);
+  if (!cats().includes(filter)) filter = "All";
+  if (JSON.stringify(data) !== published) $("#notice").textContent = "Draft preview: not published yet";
+  $("#hero").innerHTML = pic(s.heroImage, "ZenoraProject", "hero-pic");
+  $("#storyPic").innerHTML = pic("", "Made to create");
+  const star = products.find(p => p.featured) || products[0];
+  $("#big").innerHTML = star ? card(star) : "";
+  $("#side").innerHTML = products.filter(p => p !== star).slice(0, 3).map(card).join("");
+  $("#cats").innerHTML = cats().map(c => {
+    const p = products.find(x => x.category === c);
+    return `<button class="card" data-cat="${esc(c)}">${pic(p.image, c)}<b>${esc(c)}</b><span class="muted">View plugins ↗</span></button>`;
+  }).join("");
+  $("#mail").href = "mailto:" + s.email;
+  $("#social").innerHTML = "<b>Find us</b>" + ["instagram", "tiktok"].filter(k => s[k].startsWith("https://"))
+    .map(k => `<a href="${esc(s[k])}" target="_blank" rel="noopener">${k === "tiktok" ? "TikTok" : "Instagram"} ↗</a>`).join("");
+  shop(); drawBag();
+}
+function shop() {
+  const q = $("#search").value.toLowerCase();
+  $("#filters").innerHTML = ["All", ...cats()].map(c => `<button data-filter="${esc(c)}" class="${c === filter ? "on" : ""}">${esc(c)}</button>`).join("");
+  $("#grid").innerHTML = data.products
+    .filter(p => (filter === "All" || p.category === filter) && (p.name + " " + p.description).toLowerCase().includes(q))
+    .map(card).join("") || `<p class="muted">No plugins found.</p>`;
+}
+function drawBag() {
+  localStorage.setItem("zp7-bag", JSON.stringify(bag));
+  $("#count").textContent = bag.length;
+  $("#items").innerHTML = bag.map(find).map(p => `<li>${esc(p.name)}<button data-remove="${esc(p.id)}">Remove</button></li>`).join("") || "<li>Your bag is empty.</li>";
+  $("#total").textContent = rp(bag.reduce((t, id) => t + Number(find(id).price), 0));
+  $("#checkout").disabled = !bag.length;
+}
 
 function save() {
-  try { localStorage.setItem("zp-draft", JSON.stringify(data)); $("#status").textContent = "Draft saved."; }
-  catch (e) { $("#status").textContent = "Draft storage is full. Download data.js now."; }
+  try {
+    localStorage.setItem("zp7-draft", JSON.stringify({ base: published, data }));
+    $("#status").textContent = "Draft saved.";
+  } catch (e) { $("#status").textContent = "Draft storage is full. Download index.html now."; }
 }
 const field = (label, value, attr, type = "text") => `<label>${label}<input type="${type}" value="${esc(value)}" ${attr}></label>`;
-const image = (src, i) => `<label>Image<input type="file" accept="image/*" data-img="${i}"></label>${src ? `<img src="${esc(src)}" alt=""><button data-clear="${i}">Remove image</button>` : ""}`;
-
-function render() {
+const upload = (src, name, key) => `${pic(src, name)}<label>Change image<input type="file" accept="image/*" data-img="${key}"></label>`;
+function admin() {
   const s = data.settings;
   $("#settings").innerHTML = "<b>Store settings</b>" +
-    field("WhatsApp number (62...)", s.whatsapp, 'data-s="whatsapp"') +
+    field("WhatsApp number (starts with 62)", s.whatsapp, 'data-s="whatsapp"') +
     field("Email", s.email, 'data-s="email"') +
-    field("Instagram link (https://)", s.instagram, 'data-s="instagram"') +
-    field("TikTok link (https://)", s.tiktok, 'data-s="tiktok"') +
-    "<p>Hero picture</p>" + image(s.heroImage, "hero");
+    field("Instagram link", s.instagram, 'data-s="instagram"') +
+    field("TikTok link", s.tiktok, 'data-s="tiktok"') +
+    "<label>Hero image</label>" + upload(s.heroImage, "Hero", "hero");
   $("#list").innerHTML = data.products.map((p, i) => `<div class="box">
+    ${upload(p.image, p.name, i)}
     ${field("Name", p.name, `data-i="${i}" data-k="name"`)}
     ${field("Software / category", p.category, `data-i="${i}" data-k="category"`)}
     ${field("Price (Rp)", p.price, `data-i="${i}" data-k="price"`, "number")}
     <label>Description<textarea rows="3" data-i="${i}" data-k="description">${esc(p.description)}</textarea></label>
-    ${image(p.image, i)}
     <label><input type="checkbox" data-i="${i}" data-k="featured" ${p.featured ? "checked" : ""}> Featured product</label>
-    <p><button data-del="${i}">Delete product</button></p></div>`).join("");
+    <div class="row"><button class="small" data-del="${i}">Delete product</button></div></div>`).join("");
+}
+function route() {
+  const isAdmin = location.hash === "#admin";
+  $("#site").hidden = isAdmin;
+  $("#admin").hidden = !isAdmin;
+  if (isAdmin) { admin(); scrollTo(0, 0); } else store();
+}
+function shrink(file) {
+  return new Promise((done, fail) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = img.width * scale; c.height = img.height * scale;
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      done(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = fail;
+    img.src = url;
+  });
 }
 
-async function shrink(file) {
-  const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1000 / Math.max(bmp.width, bmp.height));
-  const c = document.createElement("canvas");
-  c.width = bmp.width * scale; c.height = bmp.height * scale;
-  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
-  return c.toDataURL("image/webp", 0.82);
-}
-function setImage(i, src) {
-  if (i === "hero") data.settings.heroImage = src;
-  else data.products[i].image = src;
-  render(); save();
-}
-
+document.addEventListener("click", e => {
+  if (e.target.closest("nav a")) $("#nav").classList.remove("open");
+  const b = e.target.closest("button");
+  if (!b) return;
+  const d = b.dataset;
+  if (d.id) {
+    const p = find(d.id);
+    $("#info").innerHTML = `${pic(p.image, p.name)}<span class="label">${esc(p.category)}</span><h3>${esc(p.name)}</h3><p class="muted">${esc(p.description)}</p><p>${rp(p.price)}</p><div class="row"><button class="btn" data-add="${esc(p.id)}">${bag.includes(p.id) ? "In your bag" : "Add to bag"}</button></div>`;
+    $("#detail").showModal();
+  }
+  if (d.add) { if (!bag.includes(d.add)) bag.push(d.add); b.textContent = "In your bag"; drawBag(); }
+  if (d.remove) { bag = bag.filter(x => x !== d.remove); drawBag(); }
+  if (d.filter) { filter = d.filter; shop(); }
+  if (d.cat) { filter = d.cat; shop(); $("#shop").scrollIntoView(); }
+  if (d.del && confirm("Delete this product?")) { data.products.splice(Number(d.del), 1); save(); admin(); }
+  if (b.id === "bagBtn") $("#bag").showModal();
+  if (b.id === "menu") $("#nav").classList.toggle("open");
+  if (b.id === "searchBtn") { $("#shop").scrollIntoView(); $("#search").focus({ preventScroll: true }); }
+});
 document.addEventListener("input", e => {
   const t = e.target, d = t.dataset;
+  if (t.id === "search") return shop();
   if (d.s) data.settings[d.s] = t.value.trim();
   else if (d.k && d.k !== "featured") data.products[d.i][d.k] = d.k === "price" ? Number(t.value) : t.value;
   else return;
@@ -87,34 +341,43 @@ document.addEventListener("input", e => {
 document.addEventListener("change", async e => {
   const t = e.target, d = t.dataset;
   if (d.img && t.files[0]) {
-    try { setImage(d.img, await shrink(t.files[0])); }
-    catch (err) { alert("This image could not be read. Try JPG or PNG."); }
+    try {
+      const src = await shrink(t.files[0]);
+      if (d.img === "hero") data.settings.heroImage = src;
+      else data.products[d.img].image = src;
+      save(); admin();
+    } catch (err) { alert("This image could not be read. Try JPG or PNG."); }
   }
   if (d.k === "featured") {
     data.products.forEach((p, i) => p.featured = t.checked && i === Number(d.i));
-    render(); save();
+    save(); admin();
   }
-});
-document.addEventListener("click", e => {
-  const d = e.target.dataset;
-  if (d.clear) setImage(d.clear, "");
-  if (d.del && confirm("Delete this product?")) { data.products.splice(d.del, 1); render(); save(); }
 });
 $("#add").onclick = () => {
   data.products.unshift({ id: "p" + Date.now(), name: "New product", category: "Cinema 4D", price: 0, description: "", image: "", featured: false });
-  render(); save(); scrollTo(0, 0);
+  save(); admin();
 };
-$("#preview").onclick = () => open("index.html?preview");
-$("#download").onclick = () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["window.STORE = " + JSON.stringify(data, null, 2) + ";\n"], { type: "text/javascript" }));
-  a.download = "data.js";
-  a.click();
+$("#publish").onclick = () => {
+  const json = JSON.stringify(data).replace(/</g, "\\u003c");
+  const html = SOURCE.replace(/(<script id="data" type="application\/json">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+  link.download = "index.html";
+  link.click();
 };
 $("#reset").onclick = () => {
-  if (confirm("Discard your draft?")) { localStorage.removeItem("zp-draft"); location.reload(); }
+  if (confirm("Discard all unpublished changes?")) { localStorage.removeItem("zp7-draft"); location.reload(); }
 };
-render();
+$("#checkout").onclick = () => {
+  const text = "Hello ZenoraProject, I would like to order:\n" + bag.map(id => "- " + find(id).name).join("\n") + "\nTotal: " + $("#total").textContent;
+  window.open(`https://wa.me/${encodeURIComponent(data.settings.whatsapp)}?text=${encodeURIComponent(text)}`, "_blank");
+};
+addEventListener("hashchange", () => {
+  if (location.hash === "#admin" || !$("#admin").hidden) route();
+});
+const seen = new IntersectionObserver(list => list.forEach(x => x.isIntersecting && x.target.classList.add("show")));
+document.querySelectorAll(".reveal").forEach(el => seen.observe(el));
+route();
 </script>
 </body>
 </html>
