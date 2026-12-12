@@ -42,12 +42,10 @@ window.addEventListener('load', () => {
         '<filter id="zgoo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">' +
         '<feGaussianBlur in="SourceGraphic" stdDeviation="9"/>' +
         '<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 28 -12"/></filter>' +
-        '<radialGradient id="zgrad" cx="38%" cy="34%" r="78%">' +
-        '<stop offset="0" stop-color="#a9c4ff"/><stop offset=".4" stop-color="#3d7bff"/><stop offset="1" stop-color="#1b3fb8"/>' +
-        '</radialGradient></defs>' +
-        '<g id="zhalo" fill="' + COLOR + '" opacity=".5" style="filter:blur(30px)"></g>' +
+        '</defs>' +
+        '<g id="zhalo" fill="' + COLOR + '" opacity=".22" style="filter:blur(42px)"></g>' +
         '<g id="zecho" fill="none" stroke="' + COLOR + '"></g>' +
-        '<g id="zblob" filter="url(#zgoo)" fill="url(#zgrad)" stroke="' + COLOR + '" stroke-linecap="round"></g>' +
+        '<g id="zblob" filter="url(#zgoo)" fill="' + COLOR + '" stroke="' + COLOR + '" stroke-linecap="round"></g>' +
         '<g id="zrings" fill="none" stroke="' + COLOR + '"></g>';
       hero.insertBefore(svg, hero.firstChild);
       const blob = svg.querySelector('#zblob');
