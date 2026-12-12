@@ -150,3 +150,22 @@ dialog li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;bor
 .contact li i{font-style:normal;color:var(--mute);transition:.2s}
 .contact li a:hover .ico{color:var(--blue);border-color:var(--blue)}.contact li a:hover .who b{color:var(--blue)}
 .contact li a:hover i{color:var(--blue);transform:translate(2px,-2px)}
+
+/* Bola hero: garis kontur topografi */
+.orb{position:relative;aspect-ratio:1;display:grid;place-items:center;cursor:pointer}
+.orb i,.orb .warp,.orb .pop{position:absolute;pointer-events:none}
+.orb i{border-radius:50%}
+.orb .warp,.orb .pop{inset:0;display:grid;place-items:center}
+.orb .core,.orb .ring,.orb .blob{display:none}
+.orb .warp{translate:none!important;rotate:none!important;scale:none!important}
+
+/* Cahaya tipis di belakang */
+.orb .glow{width:80%;aspect-ratio:1;background:radial-gradient(circle,#3d7bff26,#3d7bff00 66%);filter:blur(30px);translate:none!important;animation:breathe 7s ease-in-out infinite}
+
+/* Efek klik: riak air + goyang */
+.orb .pop.jelly{animation:jelly .9s ease-out}
+.orb .drop{width:0;height:0;border:1.5px solid #9db8ff;opacity:0;translate:-50% -50%;box-shadow:0 0 22px #3d7bff66,inset 0 0 16px #3d7bff44;animation:drop 1.6s cubic-bezier(.15,.6,.3,1) forwards}
+
+@keyframes breathe{50%{scale:1.1}}
+@keyframes jelly{0%{transform:scale(1)}22%{transform:scale(.9,1.08)}48%{transform:scale(1.06,.95)}72%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+@keyframes drop{0%{width:0;height:0;opacity:.9}100%{width:300px;height:300px;opacity:0}}
