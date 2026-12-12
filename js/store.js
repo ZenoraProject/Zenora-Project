@@ -30,8 +30,8 @@ const pslug = p => { const s = slug(p.name); return !s || products.some(x => x !
 const cslug = c => slug(c.name) || 'c' + c.id;
 const count = c => products.filter(p => p.category === c.name).length;
 
-// Gambar utama: bola cahaya yang bernapas pelan, mengikuti kursor dengan lembut
-const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><div class="warp"><div class="pop"><i class="ring"></i><i class="ring"></i><i class="blob"></i></div></div></div>';
+// Gambar utama: blob biru dengan cincin tipis, mengikuti kursor dengan lembut
+const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><div class="warp"><div class="pop"><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="ring"></i><i class="blob"></i></div></div></div>';
 
 const card = p => `<a class="card" href="/plugin/${esc(pslug(p))}" data-link><div class="pic"><img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy"></div>
   <div class="body"><p class="mono">${esc(p.category || 'Cinema 4D')}</p><h3>${esc(p.name)}</h3><div class="foot"><span>${esc(rp(p.price))}</span><i>View →</i></div></div></a>`;
@@ -211,7 +211,20 @@ function render() {
   else if (a === 'faq') { html = faq(); title = 'FAQ'; }
   else if (a === 'contact') { html = contact(); title = 'Contact'; }
   $('#view').innerHTML = html || '<section class="page"><h1>Not found</h1><p class="mute">This page does not exist.</p><a class="btn" href="/plugins" data-link>Browse plugins</a></section>';
-  document.querySelectorAll('.orb').forEach(o => { if (!o.closest('#view')) o.remove(); });
+  document.title = (title ? title + ' | ' : '') + 'ZenoraProject';
+  $('.logo').innerHTML = esc(T('brand','ZENORA')) + '<b>.</b>';
+  $('#nav').innerHTML = navKeys().map(k => {
+    const [h, d, t] = NAV[k], on = h === '/' ? !a : path.startsWith(h);
+    return `<a href="${h}" data-link${on ? ' class="on"' : ''}>${esc(T(t, d))}</a>`;
+  }).join('');
+  // Footer dibuat otomatis kalau elemen #footer tidak ada di index.html
+  let ft = $('#footer');
+  if (!ft) {
+    ft = document.createElement('footer'); ft.id = 'footer';
+    ($('#view').closest('main') || $('#view')).after(ft);
+  }
+  ft.innerHTML = footer();
+  drawBag();
 }
 
 function drawBag() {
