@@ -9,13 +9,13 @@
 :root{--bg:#050506;--card:#0e0f12;--line:#1f2127;--text:#f4f4f5;--mute:#84878f;--blue:#3d7bff}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit;color:inherit}
+button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:1px solid var(--line);border-radius:99px;padding:8px 16px;transition:.2s}
 button:hover{border-color:var(--blue)}
 .primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
 .danger{color:#ff6b6b}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
-input:focus,textarea:focus{border-color:var(--blue)}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
 label{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.12em;margin:14px 0 6px}
 [hidden]{display:none!important}
 .logo{font-weight:900;letter-spacing:-.04em;font-size:20px}.logo b{color:var(--blue)}
@@ -23,7 +23,7 @@ label{display:block;color:var(--mute);font-size:11px;text-transform:uppercase;le
 #login form{width:min(360px,100%)}#login .logo{font-size:40px}
 #login button{width:100%;margin-top:20px;padding:12px}
 header{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#050506e8;backdrop-filter:blur(10px);z-index:2}
-nav{display:flex;gap:6px}nav .on{background:var(--text);color:var(--bg);border-color:var(--text)}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav .on{background:var(--text);color:var(--bg);border-color:var(--text)}
 main{max-width:1100px;margin:auto;padding:28px 20px 80px}
 h1{font-size:clamp(32px,6vw,56px);letter-spacing:-.04em;line-height:1}
 .sub{color:var(--mute);margin:8px 0 22px}
@@ -39,6 +39,10 @@ section{margin-top:28px;animation:up .4s ease both}
 .card:hover{border-color:var(--blue);transform:translateY(-3px)}
 .card h3{font-size:16px}.card p{color:var(--mute);font-size:13px;height:40px;overflow:hidden;margin:4px 0 12px}
 .card footer{display:flex;justify-content:space-between;font-weight:600}
+.item{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.item div{flex:1;min-width:180px;overflow-wrap:anywhere}.item small{display:block;color:var(--mute)}
+.item button:disabled{opacity:.25;cursor:default}
+.box{max-width:640px}.box .primary{margin-top:20px}
 .badge{font-size:11px;color:var(--mute);font-weight:400}
 .note{border:1px dashed var(--blue);border-radius:12px;padding:12px 16px;margin-bottom:20px;overflow-wrap:anywhere}
 #shade{position:fixed;inset:0;background:#000a;z-index:3}
@@ -67,27 +71,41 @@ section{margin-top:28px;animation:up .4s ease both}
   <header>
     <div class="logo">ZENORA<b>.</b></div>
     <nav>
-      <button id="tabP" class="on">Produk</button>
-      <button id="tabS">Settings</button>
+      <button data-tab="produk">Produk</button>
+      <button data-tab="kategori">Kategori</button>
+      <button data-tab="teks">Teks Web</button>
+      <button data-tab="kontak">Kontak</button>
       <button id="logout">Keluar</button>
     </nav>
   </header>
   <main>
-    <div id="viewP">
-      <h1>Katalog</h1>
+    <div id="warn" class="note" hidden></div>
+    <div id="view-produk">
+      <h1>Plugin C4D</h1>
       <p class="sub" id="stats"></p>
-      <div id="warn" class="note" hidden></div>
       <div class="tools">
-        <input id="search" type="search" placeholder="Cari produk..." aria-label="Cari produk">
-        <button class="primary" id="add">+ Produk baru</button>
+        <input id="search" type="search" placeholder="Cari plugin..." aria-label="Cari plugin">
+        <button class="primary" id="add">+ Plugin baru</button>
       </div>
       <div class="chips" id="chips"></div>
       <div id="list"></div>
     </div>
-    <div id="viewS" hidden>
-      <h1>Settings</h1>
-      <p class="sub">Info koneksi</p>
-      <div class="note" id="info"></div>
+    <div id="view-kategori" hidden>
+      <h1>Kategori</h1>
+      <p class="sub">Urutan di sini = urutan di halaman utama.</p>
+      <div id="catRows"></div>
+      <button class="primary" data-new-row="categories">+ Kategori</button>
+    </div>
+    <div id="view-teks" hidden>
+      <h1>Teks Web</h1>
+      <p class="sub">Tulisan yang tampil di halaman utama.</p>
+      <form id="textForm" class="box"></form>
+    </div>
+    <div id="view-kontak" hidden>
+      <h1>Kontak</h1>
+      <p class="sub">Instagram, TikTok, WhatsApp, dan link lainnya.</p>
+      <div id="conRows"></div>
+      <button class="primary" data-new-row="contacts">+ Kontak</button>
     </div>
   </main>
 </div>
@@ -101,8 +119,7 @@ section{margin-top:28px;animation:up .4s ease both}
 // ===== ISI BAGIAN INI (salin dari admin.html lama) =====
 const CONFIG = {
   url: '',          // https://xxxx.supabase.co
-  key: '',          // anon / publishable key. JANGAN service_role
-  table: 'products'
+  key: ''           // anon / publishable key. JANGAN service_role
 };
 // Kosongkan url & key = mode demo (data tidak disimpan)
 
@@ -110,140 +127,193 @@ const $ = id => document.getElementById(id);
 const demo = !CONFIG.url || !CONFIG.key;
 const db = !demo && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
 
-// Nama kolom yang dikenali; yang pertama ditemukan dipakai
-const ALIAS = {
-  name:['name','nama','title'], category:['category','kategori','software'],
-  price:['price','harga'], desc:['description','desc','deskripsi'],
-  features:['features','fitur'], version:['version','versi'],
-  compat:['compatibility','compat','kompatibilitas'], active:['active','is_active','published','aktif']
+const TEXTS = [
+  ['tagline','Tagline utama'], ['hero_desc','Deskripsi di bawah tagline'],
+  ['about','Tentang ZenoraProject'], ['cta','Ajakan plugin custom'], ['footer','Teks footer']
+];
+const LABEL = {name:'Nama',category:'Kategori',price:'Harga (Rp)',description:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compatibility:'Kompatibel dengan C4D',active:'Tampilkan di toko',label:'Nama',url:'Link'};
+const FIELDS = {
+  products:['name','category','price','description','features','version','compatibility','active'],
+  categories:['name','description'],
+  contacts:['label','url']
 };
-const LABEL = {name:'Nama',category:'Kategori',price:'Harga (Rp)',desc:'Deskripsi',features:'Fitur (satu per baris)',version:'Versi',compat:'Kompatibilitas',active:'Tampilkan di toko'};
+const WHAT = {products:'plugin',categories:'kategori',contacts:'kontak'};
 
-let items = [], col = {}, filter = 'Semua', editing = null;
+let data = {products:[],categories:[],contacts:[],settings:{}};
+let filter = 'Semua', editing = null, table = 'products', busy = false;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const get = (p,f) => p[col[f]];
-const cat = p => String(get(p,'category') || '').trim() || 'Tanpa kategori';
-const rupiah = n => isNaN(n) || n === null || n === '' ? (n || '-') : 'Rp ' + Number(n).toLocaleString('id-ID');
-const cats = () => [...new Set(items.map(cat))].sort((a,b) => a.localeCompare(b));
+const rupiah = n => n === null || n === undefined || n === '' ? '-' : 'Rp ' + Number(n).toLocaleString('id-ID');
+const byOrder = a => a.sort((x,y) => (x.sort_order||0) - (y.sort_order||0));
+const catNames = () => data.categories.map(c => c.name);
+const catOf = p => catNames().includes(p.category) ? p.category : 'Tanpa kategori';
 
 let timer;
 function toast(msg){
   $('toast').textContent = msg; $('toast').hidden = false;
   clearTimeout(timer); timer = setTimeout(() => $('toast').hidden = true, 4000);
 }
-
-function detect(){
-  const keys = items.length ? Object.keys(items[0]) : null;
-  for (const f in ALIAS) col[f] = keys ? ALIAS[f].find(k => keys.includes(k)) : ALIAS[f][0];
+// Lempar error kalau Supabase gagal ATAU tidak ada baris yang berubah (ditolak RLS)
+async function run(query){
+  const {data:rows,error} = await query.select();
+  if (error) throw error;
+  if (!rows.length) throw new Error('ditolak, cek policy RLS / email admin di setup.sql');
 }
 
 async function load(){
   if (demo) {
-    if (!items.length) items = [
-      {id:1,name:'Chaser4D',category:'Cinema 4D',price:250000,description:'Contoh produk',features:['Preset'],version:'1.0',compatibility:'2024+',active:true},
-      {id:2,name:'AutoRig4D',category:'Cinema 4D',price:350000,description:'Contoh produk',features:[],version:'1.2',compatibility:'2023+',active:true},
-      {id:3,name:'Face_CTRL',category:'Blender',price:200000,description:'Contoh produk',features:[],version:'2.0',compatibility:'4.0+',active:false}
-    ];
+    if (!data.categories.length) data = {
+      categories:['Rigging','Animation','Utility'].map((name,i) => ({id:i+1,name,description:'',sort_order:(i+1)*10})),
+      products:[['AutoRig4D','Rigging',350000],['Face_CTRL','Rigging',200000],['Chaser4D','Animation',250000],['Measurements 4D','Utility',150000]]
+        .map(([name,category,price],i) => ({id:i+1,name,category,price,description:'Contoh plugin',features:'',version:'1.0',compatibility:'2024+',active:true})),
+      contacts:[{id:1,label:'Instagram',url:'https://instagram.com/zenoraproject',sort_order:10}],
+      settings:{tagline:'Plugin untuk workflow.'}
+    };
   } else {
-    $('list').innerHTML = '<p class="sub">Memuat...</p>';
-    const {data,error} = await db.from(CONFIG.table).select('*');
-    if (error) { $('list').innerHTML = `<div class="note">Gagal memuat: ${esc(error.message)}</div>`; return; }
-    items = data;
+    const names = ['products','categories','contacts','settings'];
+    const res = await Promise.all(names.map(n => db.from(n).select('*')));
+    const bad = res.map((r,i) => r.error && `${names[i]}: ${r.error.message}`).filter(Boolean);
+    $('warn').hidden = !bad.length;
+    $('warn').textContent = bad.length ? 'Gagal memuat. Sudah jalankan setup.sql? ' + bad.join(' | ') : '';
+    res.forEach((r,i) => { if (!r.error) data[names[i]] = names[i]==='settings' ? Object.fromEntries(r.data.map(x => [x.key,x.value])) : r.data; });
   }
-  detect(); render();
+  byOrder(data.categories); byOrder(data.contacts);
+  render(); renderTexts();
 }
 
 function render(){
-  const all = cats();
+  const {products,categories,contacts} = data;
+  const all = [...catNames(), ...(products.some(p => catOf(p)==='Tanpa kategori') ? ['Tanpa kategori'] : [])];
   if (filter !== 'Semua' && !all.includes(filter)) filter = 'Semua';
-  $('stats').textContent = `${items.length} produk · ${all.length} kategori`;
-
-  const warn = [];
-  if (demo) warn.push('Mode demo: perubahan tidak disimpan. Isi CONFIG untuk menyambung ke Supabase.');
-  if (!col.category) warn.push(`Kolom kategori belum ada. Jalankan di SQL Editor Supabase: alter table ${CONFIG.table} add column category text;`);
-  $('warn').textContent = warn.join(' '); $('warn').hidden = !warn.length;
-
+  $('stats').textContent = `${products.length} plugin · ${categories.length} kategori`;
   $('chips').innerHTML = ['Semua',...all].map(c =>
-    `<button class="${c===filter?'on':''}" data-c="${esc(c)}">${esc(c)}<small>${c==='Semua'?items.length:items.filter(p=>cat(p)===c).length}</small></button>`).join('');
+    `<button class="${c===filter?'on':''}" data-c="${esc(c)}">${esc(c)}<small>${c==='Semua'?products.length:products.filter(p=>catOf(p)===c).length}</small></button>`).join('');
 
   const q = $('search').value.toLowerCase();
-  const shown = items.filter(p => (filter==='Semua' || cat(p)===filter) && String(get(p,'name')||'').toLowerCase().includes(q));
-
+  const shown = products.filter(p => (filter==='Semua' || catOf(p)===filter) && String(p.name||'').toLowerCase().includes(q));
   $('list').innerHTML = all.map(c => {
-    const list = shown.filter(p => cat(p)===c);
-    if (!list.length) return '';
-    return `<section><div class="head"><h2>${esc(c)}</h2><span>${list.length}</span><button data-new="${esc(c)}">+ Tambah</button></div>
+    const list = shown.filter(p => catOf(p)===c);
+    if (!list.length && (q || (filter!=='Semua' && filter!==c))) return '';
+    return `<section><div class="head"><h2>${esc(c)}</h2><span>${list.length}</span>${c==='Tanpa kategori'?'':`<button data-new="${esc(c)}">+ Tambah</button>`}</div>
       <div class="grid">${list.map(p => `<button class="card" data-id="${esc(p.id)}">
-        <h3>${esc(get(p,'name'))}</h3><p>${esc(get(p,'desc'))}</p>
-        <footer><span>${esc(rupiah(get(p,'price')))}</span><span class="badge">${col.active ? (get(p,'active')?'● Tampil':'○ Draft') : ''}</span></footer>
+        <h3>${esc(p.name)}</h3><p>${esc(p.description)}</p>
+        <footer><span>${esc(rupiah(p.price))}</span><span class="badge">${p.active===false?'○ Draft':'● Tampil'}</span></footer>
       </button>`).join('')}</div></section>`;
-  }).join('') || '<p class="sub">Belum ada produk yang cocok.</p>';
+  }).join('') || '<p class="sub">Belum ada plugin. Buat kategori dulu di tab Kategori.</p>';
+
+  const row = (t,x,i,n,title,sub,arrows) => `<div class="item" data-table="${t}" data-id="${esc(x.id)}">
+    <div><b>${esc(title)}</b><small>${esc(sub)}</small></div>
+    ${arrows?`<button data-a="up" aria-label="Naik" ${i?'':'disabled'}>↑</button><button data-a="down" aria-label="Turun" ${i<n-1?'':'disabled'}>↓</button>`:''}
+    <button data-a="edit">Edit</button><button data-a="del" class="danger">Hapus</button></div>`;
+  $('catRows').innerHTML = categories.map((c,i) => row('categories',c,i,categories.length,c.name,
+    `${products.filter(p=>p.category===c.name).length} plugin${c.description?' · '+c.description:''}`,true)).join('') || '<p class="sub">Belum ada kategori.</p>';
+  $('conRows').innerHTML = contacts.map((c,i) => row('contacts',c,i,contacts.length,c.label,c.url,true)).join('') || '<p class="sub">Belum ada kontak.</p>';
 }
 
-function openPanel(p, category){
-  editing = p;
-  const fields = Object.keys(ALIAS).filter(f => col[f]);
-  $('panel').innerHTML = `<h2>${p ? 'Edit produk' : 'Produk baru'}</h2>` + fields.map(f => {
-    let v = p ? get(p,f) : (f==='category' ? category : f==='active' ? true : '');
-    if (v === 'Tanpa kategori') v = '';
+function renderTexts(){
+  $('textForm').innerHTML = TEXTS.map(([k,l]) => `<label for="t_${k}">${l}</label><textarea id="t_${k}" name="${k}" rows="3">${esc(data.settings[k])}</textarea>`).join('')
+    + '<button class="primary">Simpan teks</button>';
+}
+$('textForm').onsubmit = async e => {
+  e.preventDefault();
+  const rows = TEXTS.map(([key]) => ({key, value:e.target.elements.namedItem(key).value.trim()}));
+  try {
+    if (!demo) await run(db.from('settings').upsert(rows));
+    rows.forEach(r => data.settings[r.key] = r.value);
+    toast('Teks tersimpan');
+  } catch (x) { toast('Gagal simpan: ' + x.message); }
+};
+
+function openPanel(t, item, category){
+  table = t; editing = item;
+  const fields = FIELDS[t].filter(f => !item || f in item);
+  $('panel').innerHTML = `<h2>${item?'Edit':'Tambah'} ${WHAT[t]}</h2>` + fields.map(f => {
+    let v = item ? item[f] : (f==='category' ? category : f==='active' ? true : '');
     if (Array.isArray(v)) v = v.join('\n');
-    if (f==='active') return `<label class="check"><input type="checkbox" name="${f}" ${v?'checked':''}> ${LABEL[f]}</label>`;
-    const area = f==='desc' || f==='features';
-    return `<label for="f_${f}">${LABEL[f]}</label>` + (area
-      ? `<textarea id="f_${f}" name="${f}" rows="4">${esc(v)}</textarea>`
-      : `<input id="f_${f}" name="${f}" value="${esc(v)}" ${f==='name'?'required':''} ${f==='price'?'type="number" min="0"':''} ${f==='category'?'list="catList"':''}>`);
-  }).join('') + `<datalist id="catList">${cats().filter(c=>c!=='Tanpa kategori').map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-    <div class="row">${p?'<button type="button" class="danger" id="del">Hapus</button>':''}<button type="button" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>`;
+    if (f==='active') return `<label class="check"><input type="checkbox" name="${f}" ${v!==false?'checked':''}> ${LABEL[f]}</label>`;
+    const head = `<label for="f_${f}">${LABEL[f]}</label>`;
+    if (f==='category') return head + `<select id="f_${f}" name="${f}" required><option value="">Pilih...</option>${catNames().map(c => `<option value="${esc(c)}" ${c===v?'selected':''}>${esc(c)}</option>`).join('')}</select>`;
+    if (f==='description' || f==='features') return head + `<textarea id="f_${f}" name="${f}" rows="4">${esc(v)}</textarea>`;
+    return head + `<input id="f_${f}" name="${f}" value="${esc(v)}" ${f==='price'?'type="number" min="0"':''} ${f==='name'||f==='label'||f==='url'?'required':''} ${f==='url'?'placeholder="https://instagram.com/..."':''}>`;
+  }).join('') + '<div class="row"><button type="button" id="cancel">Batal</button><button class="primary" id="save">Simpan</button></div>';
   $('panel').hidden = $('shade').hidden = false;
   $('cancel').onclick = closePanel;
-  if (p) $('del').onclick = remove;
 }
 function closePanel(){ $('panel').hidden = $('shade').hidden = true; }
 
 $('panel').onsubmit = async e => {
   e.preventDefault();
-  const form = e.target.elements, row = {};
-  // fitur disimpan sebagai array kalau data yang ada berbentuk array
-  const asArray = items.some(p => Array.isArray(get(p,'features')));
-  for (const f in ALIAS) {
-    if (!col[f]) continue;
+  const form = e.target.elements, row = {}, list = data[table];
+  for (const f of FIELDS[table]) {
     const el = form.namedItem(f);
+    if (!el) continue;
     let v = f==='active' ? el.checked : el.value.trim();
-    if (f==='price') v = v === '' ? null : Number(v);
-    if (f==='features' && asArray) v = v.split('\n').map(s=>s.trim()).filter(Boolean);
-    row[col[f]] = v;
+    if (f==='price') v = v==='' ? null : Number(v);
+    if (f==='features' && list.some(p => Array.isArray(p.features))) v = v.split('\n').map(s=>s.trim()).filter(Boolean);
+    row[f] = v;
   }
-  if (demo) {
-    if (editing) Object.assign(editing,row); else items.push({id:Date.now(),...row});
-  } else {
-    $('save').disabled = true;
-    const t = db.from(CONFIG.table);
-    const {data,error} = await (editing ? t.update(row).eq('id',editing.id) : t.insert(row)).select();
-    $('save').disabled = false;
-    if (error || !data.length) return toast('Gagal simpan: ' + (error?.message || 'ditolak, cek policy RLS'));
+  if (table==='categories') {
+    const n = row.name.toLowerCase();
+    if (n==='semua' || n==='tanpa kategori' || list.some(c => c!==editing && c.name.toLowerCase()===n)) return toast('Nama kategori itu sudah dipakai');
   }
-  closePanel(); toast('Produk tersimpan'); demo ? render() : load();
+  if (table==='contacts') {
+    if (/^[^\s\/:]+@[^\s\/]+$/.test(row.url)) row.url = 'mailto:' + row.url;
+    else if (!/^(https?:|mailto:|tel:)/i.test(row.url)) row.url = 'https://' + row.url;
+  }
+  if (!editing && table!=='products') row.sort_order = Math.max(0, ...list.map(x => x.sort_order||0)) + 10;
+  const old = table==='categories' && editing ? editing.name : null;
+  $('save').disabled = true;
+  try {
+    if (demo) {
+      if (editing) Object.assign(editing,row); else list.push({id:Date.now(),...row});
+    } else {
+      await run(editing ? db.from(table).update(row).eq('id',editing.id) : db.from(table).insert(row));
+    }
+    // ganti nama kategori: pindahkan juga plugin di dalamnya
+    if (old && old !== row.name) {
+      if (demo) data.products.filter(p => p.category===old).forEach(p => p.category = row.name);
+      else if (data.products.some(p => p.category===old)) await run(db.from('products').update({category:row.name}).eq('category',old));
+    }
+    closePanel(); toast('Tersimpan');
+  } catch (x) { toast('Gagal simpan: ' + x.message); $('save').disabled = false; }
+  demo ? render() : load();
 };
 
-async function remove(){
-  if (!confirm(`Hapus "${get(editing,'name')}"?`)) return;
-  if (demo) items = items.filter(p => p !== editing);
-  else {
-    const {data,error} = await db.from(CONFIG.table).delete().eq('id',editing.id).select();
-    if (error || !data.length) return toast('Gagal hapus: ' + (error?.message || 'ditolak, cek policy RLS'));
-  }
-  closePanel(); toast('Produk dihapus'); demo ? render() : load();
+async function remove(t, item){
+  if (t==='categories' && data.products.some(p => p.category===item.name)) return toast('Pindahkan atau hapus dulu plugin di kategori ini');
+  if (!confirm(`Hapus "${item.name || item.label}"?`)) return;
+  try {
+    if (demo) data[t] = data[t].filter(x => x !== item);
+    else await run(db.from(t).delete().eq('id',item.id));
+    toast('Dihapus');
+  } catch (x) { toast('Gagal hapus: ' + x.message); }
+  demo ? render() : load();
 }
 
+async function move(t, item, step){
+  if (busy) return;
+  const list = data[t], i = list.indexOf(item), j = i + step;
+  if (j < 0 || j >= list.length) return;
+  busy = true;
+  [list[i],list[j]] = [list[j],list[i]];
+  list.forEach((x,n) => x.sort_order = (n+1)*10);
+  render();
+  try {
+    if (!demo) for (const x of list) await run(db.from(t).update({sort_order:x.sort_order}).eq('id',x.id));
+  } catch (x) { toast('Gagal ubah urutan: ' + x.message); await load(); }
+  busy = false;
+}
+
+function tab(name){
+  for (const b of document.querySelectorAll('[data-tab]')) {
+    const on = b.dataset.tab === name;
+    b.classList.toggle('on',on); $('view-'+b.dataset.tab).hidden = !on;
+  }
+}
 function showApp(){
   $('login').hidden = true; $('app').hidden = false;
-  $('info').textContent = demo ? 'Mode demo (belum tersambung).' : `Project: ${CONFIG.url} · Tabel: ${CONFIG.table}`;
-  load();
-}
-function tab(s){
-  $('viewS').hidden = !s; $('viewP').hidden = s;
-  $('tabS').classList.toggle('on',s); $('tabP').classList.toggle('on',!s);
+  if (demo) { $('warn').hidden = false; $('warn').textContent = 'Mode demo: perubahan tidak disimpan. Isi CONFIG untuk menyambung ke Supabase.'; }
+  tab('produk'); load();
 }
 
 $('loginForm').onsubmit = async e => {
@@ -256,19 +326,29 @@ $('loginForm').onsubmit = async e => {
   error ? toast('Login gagal: ' + error.message) : showApp();
 };
 $('logout').onclick = async () => { if (db) await db.auth.signOut(); location.reload(); };
-$('tabP').onclick = () => tab(false);
-$('tabS').onclick = () => tab(true);
-$('add').onclick = () => openPanel(null, filter==='Semua' ? '' : filter);
+$('add').onclick = () => openPanel('products', null, filter==='Semua' ? '' : filter);
 $('search').oninput = render;
 $('shade').onclick = closePanel;
 document.onkeydown = e => { if (e.key === 'Escape') closePanel(); };
-$('chips').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { filter = b.dataset.c; render(); } };
-$('list').onclick = e => {
-  const n = e.target.closest('[data-new]'), c = e.target.closest('[data-id]');
-  if (n) openPanel(null, n.dataset.new);
-  else if (c) openPanel(items.find(p => String(p.id) === c.dataset.id));
+document.onclick = e => {
+  const el = s => e.target.closest(s);
+  let b;
+  if (b = el('[data-tab]')) tab(b.dataset.tab);
+  else if (b = el('[data-c]')) { filter = b.dataset.c; render(); }
+  else if (b = el('[data-new]')) openPanel('products', null, b.dataset.new);
+  else if (b = el('[data-new-row]')) openPanel(b.dataset.newRow, null);
+  else if (b = el('.card[data-id]')) {
+    const p = data.products.find(p => String(p.id) === b.dataset.id);
+    openPanel('products', p);
+    $('panel').querySelector('.row').insertAdjacentHTML('afterbegin','<button type="button" class="danger" id="del">Hapus</button>');
+    $('del').onclick = () => { closePanel(); remove('products', p); };
+  }
+  else if (b = el('[data-a]')) {
+    const r = b.closest('[data-table]'), t = r.dataset.table, item = data[t].find(x => String(x.id) === r.dataset.id), a = b.dataset.a;
+    if (a==='edit') openPanel(t,item); else if (a==='del') remove(t,item); else move(t,item,a==='up'?-1:1);
+  }
 };
-if (db) db.auth.getSession().then(({data}) => { if (data.session) showApp(); });
+if (db) db.auth.getSession().then(({data:d}) => { if (d.session) showApp(); });
 </script>
 </body>
 </html>
