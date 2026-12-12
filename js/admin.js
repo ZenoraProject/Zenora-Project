@@ -171,27 +171,82 @@ document.onchange = async e => {
   button.disabled = false;
 };
 
-const KEYS = ['tagline','hero_desc','hero_image','about','cta','footer','whatsapp'];
-function renderTexts(){
-  const t = k => esc(data.settings[k] || '');
+const KEYS = ['brand','nav_home','nav_plugins','nav_faq','nav_contact','eyebrow','tagline','hero_desc','btn_browse','btn_contact','hero_image','h_cats','h_latest','h_about','about','cta','btn_cta','footer','whatsapp','layout_hero','layout_cats','sections'];
+const SECTIONS = {hero:'Hero',cats:'Kategori',latest:'Plugin terbaru',about:'About',cta:'Ajakan (CTA)'};
+const SEG = {
+  layout_hero:[['right','Gambar kanan'],['left','Gambar kiri'],['center','Tengah']],
+  layout_cats:[['cards','Kartu'],['list','Daftar']]
+};
+function parseSections(v){
+  const out = [], seen = new Set();
+  for (const raw of String(v||'').split(',')) {
+    const id = raw.trim().replace(/^-/,'');
+    if (SECTIONS[id] && !seen.has(id)) { seen.add(id); out.push({id, on:!raw.trim().startsWith('-')}); }
+  }
+  for (const id in SECTIONS) if (!seen.has(id)) out.push({id, on:true});
+  return out;
+}
+const joinSections = list => list.map(x => (x.on ? '' : '-') + x.id).join(',');
+const formVals = () => Object.fromEntries(KEYS.map(k => { const el = $('textForm').elements.namedItem(k); return [k, el ? el.value : '']; }));
+
+function renderTexts(vals = data.settings){
+  const t = k => esc(vals[k] || '');
   const area = (k, cls, ph, label) => `<textarea class="edit ${cls}" name="${k}" rows="1" placeholder="${esc(ph)}" aria-label="${label}">${t(k)}</textarea>`;
   const line = (k, cls, ph, label) => `<input class="edit ${cls}" name="${k}" value="${t(k)}" placeholder="${esc(ph)}" aria-label="${label}">`;
-  const hero = data.settings.hero_image || '';
+  const hero = vals.hero_image || '';
+  const heroLay = ['left','center'].includes(vals.layout_hero) ? vals.layout_hero : 'right';
+  const catLay = vals.layout_cats === 'list' ? 'list' : 'cards';
+  const lays = {layout_hero:heroLay, layout_cats:catLay};
+  const seg = k => `<div class="seg" data-key="${k}">${SEG[k].map(([v,l]) => `<button type="button" data-val="${v}" class="${lays[k]===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const list = parseSections(vals.sections);
+  const catNames = data.categories.length ? data.categories.map(c => c.name) : ['Rigging','Animation','Utility'];
+  const latest = data.products.slice(-3).reverse().map(p => p.name);
+  while (latest.length < 3) latest.push('Nama plugin');
+
+  const body = {
+    hero:`<div class="s-hero ${heroLay}"><div>${line('eyebrow','tiny','Cinema 4D plugins','Label kecil di atas tagline')}
+        ${area('tagline','big','Less clicking. More creating.','Tagline utama')}
+        ${area('hero_desc','dim','Small, focused plugins that remove the busywork from your 3D and motion projects.','Deskripsi di bawah tagline')}
+        <div class="s-btns">${line('btn_browse','pill blue','Browse plugins','Tombol utama')}${line('btn_contact','pill','Contact us','Tombol kedua')}</div></div>
+      <div class="pick s-img"><input type="hidden" name="hero_image" value="${esc(hero)}"><div class="auto">Bola cahaya otomatis</div><img src="${esc(hero)}" alt="" ${hero?'':'hidden'}>
+        <div class="s-tools"><label class="filebtn">Ganti gambar<input type="file" accept="image/*" hidden></label><button type="button" data-clear ${hero?'':'hidden'}>Hapus</button></div></div></div>`,
+    cats:`<div class="s-pad">${line('h_cats','h3','Categories','Judul bagian kategori')}
+      ${catLay==='list'
+        ? `<div class="m-list">${catNames.map((n,i) => `<div><span>${String(i+1).padStart(2,'0')}</span><b>${esc(n)}</b><em>→</em></div>`).join('')}</div>`
+        : `<div class="m-cards">${catNames.map((n,i) => `<div><span>${String(i+1).padStart(2,'0')}</span><b>${esc(n)}</b><em>0 plugins →</em></div>`).join('')}</div>`}</div>`,
+    latest:`<div class="s-pad">${line('h_latest','h3','Latest plugins','Judul bagian plugin terbaru')}
+      <div class="m-cards">${latest.map(n => `<div class="pl"><i></i><b>${esc(n)}</b></div>`).join('')}</div></div>`,
+    about:`<div class="s-pad">${line('h_about','h3','About','Judul bagian about')}${area('about','dim','Tulis tentang ZenoraProject (kosong = bagian ini tidak tampil)','Tentang')}</div>`,
+    cta:`<div class="s-cta">${area('cta','mid','Doing the same task again and again? Let us build a tool for it.','Ajakan plugin custom')}${line('btn_cta','pill white','Request a plugin','Tombol ajakan')}</div>`
+  };
+  const extra = {hero:seg('layout_hero'), cats:seg('layout_cats')};
+
   $('textForm').innerHTML = `<div class="site">
-    <div class="s-nav"><b class="logo">ZENORA<b>.</b></b><span>Home &nbsp; Plugins &nbsp; FAQ &nbsp; Contact</span></div>
-    <div class="s-hero"><div><small>CINEMA 4D PLUGINS</small>
-      ${area('tagline','big','Less clicking. More creating.','Tagline utama')}
-      ${area('hero_desc','dim','Small, focused plugins that remove the busywork from your 3D and motion projects.','Deskripsi di bawah tagline')}
-      <span class="s-btn">Browse plugins</span></div>
-      <div class="pick s-img"><input type="hidden" name="hero_image" value="${esc(hero)}"><div class="auto">Gambar otomatis</div><img src="${esc(hero)}" alt="" ${hero?'':'hidden'}>
-        <div class="s-tools"><label class="filebtn">Ganti gambar<input type="file" accept="image/*" hidden></label><button type="button" data-clear ${hero?'':'hidden'}>Hapus</button></div></div></div>
-    <div class="s-block"><h3>About</h3>${area('about','dim','Tulis tentang ZenoraProject (kosong = bagian ini tidak tampil)','Tentang')}</div>
-    <div class="s-cta">${area('cta','mid','Doing the same task again and again? Let us build a tool for it.','Ajakan plugin custom')}<span class="s-btn white">Request a plugin</span></div>
+    <div class="s-nav"><span class="logo">${line('brand','brand','ZENORA','Nama brand')}<b>.</b></span>
+      <span class="s-links">${line('nav_home','nl','Home','Menu 1')}${line('nav_plugins','nl','Plugins','Menu 2')}${line('nav_faq','nl','FAQ','Menu 3')}${line('nav_contact','nl','Contact','Menu 4')}</span></div>
+    ${list.map((x,i) => `<section class="s-sec ${x.on?'':'off'}" data-sec="${x.id}">
+      <div class="s-bar"><em>${SECTIONS[x.id]}${x.on?'':' · disembunyikan'}</em>${extra[x.id]||''}
+        <span class="s-move"><button type="button" data-move="-1" aria-label="Naik" ${i?'':'disabled'}>↑</button><button type="button" data-move="1" aria-label="Turun" ${i<list.length-1?'':'disabled'}>↓</button><button type="button" data-eye>${x.on?'Sembunyikan':'Tampilkan'}</button></span></div>
+      ${body[x.id]}</section>`).join('')}
     <div class="s-foot">${line('footer','','© 2026 ZenoraProject','Teks footer')}</div></div>
+    <input type="hidden" name="layout_hero" value="${heroLay}"><input type="hidden" name="layout_cats" value="${catLay}"><input type="hidden" name="sections" value="${esc(joinSections(list))}">
     <div class="s-wa"><label for="wa">Nomor WhatsApp untuk checkout</label><input id="wa" name="whatsapp" value="${t('whatsapp')}" placeholder="6281234567890" inputmode="numeric"></div>
-    <div class="savebar"><span>Klik tulisan di atas untuk mengubahnya.</span><button class="primary">Simpan perubahan</button></div>`;
+    <div class="savebar"><span>Klik tulisan untuk mengubah nama. Tombol di tiap bagian untuk layout dan urutan.</span><button class="primary">Simpan perubahan</button></div>`;
   grow();
 }
+$('textForm').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.hasAttribute('data-clear')) return;
+  const v = formVals();
+  if (b.dataset.val) { v[b.parentNode.dataset.key] = b.dataset.val; return renderTexts(v); }
+  const sec = b.closest('[data-sec]');
+  if (!sec) return;
+  const list = parseSections(v.sections), i = list.findIndex(x => x.id === sec.dataset.sec);
+  if (b.dataset.move) { const j = i + +b.dataset.move; if (list[j]) [list[i],list[j]] = [list[j],list[i]]; }
+  else if (b.hasAttribute('data-eye')) list[i].on = !list[i].on;
+  else return;
+  v.sections = joinSections(list); renderTexts(v);
+});
 // tinggi kotak teks mengikuti isinya
 function grow(){
   for (const a of $('textForm').querySelectorAll('textarea')) { a.style.height = 'auto'; if (a.scrollHeight) a.style.height = a.scrollHeight + 2 + 'px'; }

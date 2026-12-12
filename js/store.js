@@ -30,29 +30,72 @@ const pslug = p => { const s = slug(p.name); return !s || products.some(x => x !
 const cslug = c => slug(c.name) || 'c' + c.id;
 const count = c => products.filter(p => p.category === c.name).length;
 
-// Gambar utama: cincin tipis, bergeser sangat halus mengikuti kursor
-function heroArt() {
-  const move = n => `style="translate:calc(var(--x,0)*${n}px) calc(var(--y,0)*${n}px)"`;
-  let rings = '';
-  for (let i = 0; i < 9; i++) rings += `<g ${move((9-i)*1.6)}><g class="spin"><ellipse cx="400" cy="300" rx="190" ry="${20+i*21}" stroke="#3d7bff" stroke-opacity="${(.8-i*.075).toFixed(2)}"/></g></g>`;
-  return `<svg viewBox="100 0 600 600" role="img" aria-label="Abstract rings"><g fill="none" stroke-width="1">${rings}</g><circle cx="400" cy="300" r="9" fill="#fff" ${move(22)}/></svg>`;
-}
+// Gambar utama: bola cahaya yang bernapas pelan, mengikuti kursor dengan lembut
+const heroArt = () => '<div class="orb" role="img" aria-label="Soft blue orb"><i class="glow"></i><i class="ring"></i><i class="ring"></i><i class="blob"></i></div>';
 
 const card = p => `<a class="card" href="/plugin/${esc(pslug(p))}" data-link><div class="pic"><img src="${esc(img(p))}" alt="${esc(p.name)}" loading="lazy"></div>
   <div class="body"><p class="mono">${esc(p.category || 'Cinema 4D')}</p><h3>${esc(p.name)}</h3><div class="foot"><span>${esc(rp(p.price))}</span><i>View →</i></div></div></a>`;
-const cta = () => `<section class="cta"><h2>${esc(text.cta || 'Doing the same task again and again? Let us build a tool for it.')}</h2><a class="btn" href="/contact" data-link>Request a plugin</a></section>`;
+const T = (k, d) => text[k] || d;
+const cta = () => `<section class="cta"><h2>${esc(T('cta','Doing the same task again and again? Let us build a tool for it.'))}</h2><a class="btn" href="/contact" data-link>${esc(T('btn_cta','Request a plugin'))}</a></section>`;
 const links = () => contacts.filter(c => /^(https?:|mailto:|tel:)/i.test(c.url));
 const ext = c => `href="${esc(c.url)}" ${/^http/i.test(c.url)?'target="_blank" rel="noopener"':''}`;
 
-const home = () => `<section class="hero"><div><p class="mono">Cinema 4D plugins</p>
-  <h1>${esc(text.tagline || 'Less clicking. More creating.')}</h1>
-  <p class="mute">${esc(text.hero_desc || 'Small, focused plugins that remove the busywork from your 3D and motion projects.')}</p>
-  <div class="row"><a class="btn blue" href="/plugins" data-link>Browse plugins</a><a class="btn" href="/contact" data-link>Contact us</a></div></div>
-  <div class="react${text.hero_image ? ' frame' : ''}">${text.hero_image ? `<img src="${esc(text.hero_image)}" alt="">` : heroArt()}</div></section>
-  ${categories.length ? `<div class="head"><h2>Categories</h2></div><div class="cats">${categories.map(c => `<a href="/plugins/${esc(cslug(c))}" data-link><b>${esc(c.name)}</b><span class="mono">${count(c)} plugins</span></a>`).join('')}</div>` : ''}
-  <div class="head"><h2>Latest plugins</h2><a class="btn" href="/plugins" data-link>See all</a></div>
-  <div class="grid">${products.slice(-3).reverse().map(card).join('') || '<p class="mute">Plugins are coming soon.</p>'}</div>
-  ${text.about ? `<div class="head"><h2>About</h2></div><p class="mute" style="max-width:640px">${esc(text.about)}</p>` : ''}${cta()}`;
+// Ikon kontak: garis tipis, satu gaya
+const ICONS = {
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+  tiktok:'<path d="M9 12a4 4 0 1 0 4 4V3a5 5 0 0 0 5 5"/>',
+  whatsapp:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.5 2.4 4.6 5 5l1.2-1.4-2-1-.8.8a3.6 3.6 0 0 1-1.8-1.8l.8-.8-1-2z"/>',
+  youtube:'<path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.6 49.6 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.6 49.6 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="M10 15l5-3-5-3z"/>',
+  facebook:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  x:'<path d="M4 4l11.7 16H20L8.3 4z"/><path d="M4 20l6.8-6.8M13.2 10.8L20 4"/>',
+  linkedin:'<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  github:'<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.1-1.3-.3-2.5-1-3.5.3-1.1.3-2.3 0-3.5 0 0-1 0-3 1.5a13.4 13.4 0 0 0-8 0C6 2 5 2 5 2c-.3 1.2-.3 2.4 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.4.5-.7 1-.9 1.7-.2.6-.2 1.2-.1 1.8v4"/><path d="M9 18c-4.5 2-5-2-7-2"/>',
+  telegram:'<path d="M22 2L2 9.5l7 3L12 20l3-5 5 4z"/><path d="M22 2L9 12.5"/>',
+  chat:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-8.97 5.7a2 2 0 0 1-2.06 0L2 7"/>',
+  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>'
+};
+function iconOf(c) {
+  const u = String(c.url).toLowerCase(), l = String(c.label || '').toLowerCase();
+  const rules = [['mail',/^mailto:|e-?mail/],['phone',/^tel:/],['whatsapp',/wa\.me|whatsapp/],['instagram',/instagram|instagr\.am/],['tiktok',/tiktok/],['youtube',/youtu/],
+    ['facebook',/facebook|fb\.com|fb\.me/],['x',/(^|[/.])x\.com|twitter/],['linkedin',/linkedin/],['github',/github/],['telegram',/t\.me|telegram/],['chat',/discord|threads/]];
+  for (const [k, re] of rules) if (re.test(u) || re.test(l)) return k;
+  return 'link';
+}
+const icon = c => `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[iconOf(c)]}</svg></span>`;
+
+// Bagian halaman utama: urutan, tampil/sembunyi, dan layout diatur dari admin
+const SECTIONS = ['hero','cats','latest','about','cta'];
+function sections() {
+  const out = [], seen = new Set();
+  for (const raw of String(text.sections || '').split(',')) {
+    const id = raw.trim().replace(/^-/, '');
+    if (SECTIONS.includes(id) && !seen.has(id)) { seen.add(id); out.push({id, on: !raw.trim().startsWith('-')}); }
+  }
+  for (const id of SECTIONS) if (!seen.has(id)) out.push({id, on: true});
+  return out;
+}
+const heroBlock = () => {
+  const lay = ['left','center'].includes(text.layout_hero) ? text.layout_hero : 'right';
+  return `<section class="hero ${lay}"><div><p class="mono">${esc(T('eyebrow','Cinema 4D plugins'))}</p>
+  <h1>${esc(T('tagline','Less clicking. More creating.'))}</h1>
+  <p class="mute">${esc(T('hero_desc','Small, focused plugins that remove the busywork from your 3D and motion projects.'))}</p>
+  <div class="row"><a class="btn blue" href="/plugins" data-link>${esc(T('btn_browse','Browse plugins'))}</a><a class="btn" href="/contact" data-link>${esc(T('btn_contact','Contact us'))}</a></div></div>
+  <div class="react${text.hero_image ? ' frame' : ''}">${text.hero_image ? `<img src="${esc(text.hero_image)}" alt="">` : heroArt()}</div></section>`;
+};
+const catsBlock = () => {
+  if (!categories.length) return '';
+  const n = i => String(i + 1).padStart(2, '0');
+  const list = text.layout_cats === 'list';
+  return `<div class="head"><h2>${esc(T('h_cats','Categories'))}</h2></div>` + (list
+    ? `<div class="catlist">${categories.map((c,i) => `<a class="catrow" href="/plugins/${esc(cslug(c))}" data-link><span class="mono">${n(i)}</span><b>${esc(c.name)}</b><span class="mono">${count(c)} plugins</span><i>→</i></a>`).join('')}</div>`
+    : `<div class="cats">${categories.map((c,i) => `<a href="/plugins/${esc(cslug(c))}" data-link><span class="mono">${n(i)}</span><b>${esc(c.name)}</b>${c.description ? `<p class="mute">${esc(c.description)}</p>` : ''}<span class="n mono">${count(c)} plugins <i>→</i></span></a>`).join('')}</div>`);
+};
+const latestBlock = () => `<div class="head"><h2>${esc(T('h_latest','Latest plugins'))}</h2><a class="btn" href="/plugins" data-link>See all</a></div>
+  <div class="grid">${products.slice(-3).reverse().map(card).join('') || '<p class="mute">Plugins are coming soon.</p>'}</div>`;
+const aboutBlock = () => text.about ? `<div class="head"><h2>${esc(T('h_about','About'))}</h2></div><p class="mute" style="max-width:640px">${esc(text.about)}</p>` : '';
+const home = () => sections().filter(s => s.on).map(s => ({hero:heroBlock, cats:catsBlock, latest:latestBlock, about:aboutBlock, cta}[s.id])()).join('');
 
 function grid(cat) {
   const q = query.toLowerCase();
@@ -60,10 +103,10 @@ function grid(cat) {
     .sort((a,b) => categories.findIndex(c=>c.name===a.category) - categories.findIndex(c=>c.name===b.category));
   return list.map(card).join('') || '<p class="mute">No plugins found.</p>';
 }
-const catalog = cat => `<section class="page"><h1>${esc(cat ? cat.name : 'All plugins')}</h1>
+const catalog = cat => `<section class="page catalog"><h1>${esc(cat ? cat.name : 'All plugins')}</h1>
   <p class="mute">${esc(cat ? cat.description || '' : 'Every Cinema 4D tool we make.')}</p>
-  <div class="tabs"><a href="/plugins" data-link class="${cat?'':'on'}">All<small>${products.length}</small></a>${categories.map(c => `<a href="/plugins/${esc(cslug(c))}" data-link class="${c===cat?'on':''}">${esc(c.name)}<small>${count(c)}</small></a>`).join('')}</div>
-  <input type="search" id="search" placeholder="Search plugins" aria-label="Search plugins" value="${esc(query)}">
+  <div class="bar"><div class="tabs"><a href="/plugins" data-link class="${cat?'':'on'}">All<small>${products.length}</small></a>${categories.map(c => `<a href="/plugins/${esc(cslug(c))}" data-link class="${c===cat?'on':''}">${esc(c.name)}<small>${count(c)}</small></a>`).join('')}</div>
+  <input type="search" id="search" placeholder="Search plugins" aria-label="Search plugins" value="${esc(query)}"></div>
   <div class="grid" id="grid">${grid(cat)}</div></section>`;
 
 const photos = p => lines(p.images).length ? lines(p.images) : (p.image ? [p.image] : []);
@@ -114,7 +157,7 @@ function handle(url) {
 }
 const contact = () => `<section class="page contact"><h1>Contact</h1>
   <p class="mute">Orders, questions, or custom work.</p>
-  <ul>${links().map(c => `<li><a ${ext(c)}><span>${esc(c.label)}</span><span class="mute">${esc(handle(c.url))}</span><i>↗</i></a></li>`).join('') || '<li class="mute">Contact details are coming soon.</li>'}</ul></section>`;
+  <ul>${links().map(c => `<li><a ${ext(c)}>${icon(c)}<span class="who"><b>${esc(c.label)}</b><small class="mute">${esc(handle(c.url))}</small></span><i>↗</i></a></li>`).join('') || '<li class="mute">Contact details are coming soon.</li>'}</ul></section>`;
 
 function render() {
   const [a,b] = path.split('/').filter(Boolean);
@@ -129,8 +172,11 @@ function render() {
   else if (a === 'contact') { html = contact(); title = 'Contact'; }
   $('#view').innerHTML = html || '<section class="page"><h1>Not found</h1><p class="mute">This page does not exist.</p><a class="btn" href="/plugins" data-link>Browse plugins</a></section>';
   document.title = (title ? title + ' | ' : '') + 'ZenoraProject';
+  const names = {'/':'nav_home','/plugins':'nav_plugins','/faq':'nav_faq','/contact':'nav_contact'};
+  $('.logo').innerHTML = esc(T('brand','ZENORA')) + '<b>.</b>';
   document.querySelectorAll('#nav a').forEach(l => {
     const h = l.getAttribute('href');
+    l.dataset.def = l.dataset.def || l.textContent; l.textContent = T(names[h], l.dataset.def);
     l.classList.toggle('on', h === '/' ? !a : path.startsWith(h));
   });
   $('#foot').textContent = text.footer || '© 2026 ZenoraProject';
@@ -193,6 +239,7 @@ async function start() {
   if (demo) {
     $('#demo').hidden = false;
     categories = ['Rigging','Animation','Utility'].map((name,i) => ({id:i+1,name,description:`Plugins for ${name.toLowerCase()} work.`}));
+    contacts = [{label:'Instagram',url:'https://instagram.com/zenoraproject'},{label:'WhatsApp',url:'https://wa.me/6281234567890'},{label:'Email',url:'mailto:hello@zenoraproject.com'}];
     products = [['AutoRig4D','Rigging',350000],['Face_CTRL','Rigging',200000],['Chaser4D','Animation',250000],['Measurements 4D','Utility',150000]]
       .map(([name,category,price],i) => ({id:i+1,name,category,price,description:'Sample description. Edit it from the admin page.',features:'One click setup\nWorks with your existing scene',version:'1.0',compatibility:'2024+'}));
   } else {
